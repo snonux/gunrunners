@@ -50,6 +50,7 @@ struct GameOptions
   bool touch = false;   // on-screen gamepad: offer its TOUCH PAD size
   bool voiceLog = false; // print the runners' lines as they trigger and play
   bool snonux = false;   // Snonux, the secret runner, unlocked for this run
+  bool depth = false;    // 2.5D DEPTH on for this run, whatever the profile says
 };
 
 // Top-level mode management, the equivalent of RigelEngine's

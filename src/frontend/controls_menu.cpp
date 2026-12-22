@@ -50,6 +50,7 @@ const AssistRow kAssistRows[] = {
   {1, "opt.calm", "REDUCED EFFECTS", "No screen shake and no flashes of light."},
   {1, "opt.voices", "RUNNER VOICES", "The runners talk about what they see. SAY A LINE (V) for more."},
   {1, "opt.subtitles", "VOICE SUBTITLES", "What the runners say, written at the bottom of the screen."},
+  {1, "opt.depth", "2.5D DEPTH", "Blocks become boxes with sides and tops, with shadows. Looks only: play is the same."},
 };
 const char* const kVoiceLevels[] = {"OFF", "QUIET", "NORMAL", "LOUD"};
 constexpr int kVoiceDefault = 2;
@@ -359,6 +360,7 @@ World::PlayOptions Game::playOptions() const
   o.swapOnDeath = playOption("opt.swapdeath");
   o.guide = assistOn("assist.guide");
   o.hints = assistOn("assist.hints");
+  o.depth = mOptions.depth || playOption("opt.depth");
   return o;
 }
 

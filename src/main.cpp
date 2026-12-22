@@ -157,6 +157,7 @@ void printUsage()
     "  --skip-menu          start straight in the level (after its briefing)\n"
     "  --cheats             the pause menu shows CHEATS without the code\n"
     "  --no-cutscenes       skip the opening, briefings and episode endings\n"
+    "  --depth              2.5D DEPTH look on (PLAY OPTIONS), whatever the profile says\n"
     "  --hard               HARD: more enemies in every level\n"
     "  --cutscene NAME      play cutscenes/NAME.txt, then quit\n"
     "  --data-dir PATH      where levels/ and cutscenes/ are\n"
@@ -339,6 +340,8 @@ bool parseArgs(int argc, char** argv, CliOptions& o)
       o.game.startLevel = std::atoi(next());
     else if (a == "--no-cutscenes")
       o.game.noCutscenes = true;
+    else if (a == "--depth")
+      o.game.depth = true;
     else if (a == "--hard")
       o.game.hard = true;
     else if (a == "--snonux")

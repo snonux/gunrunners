@@ -106,6 +106,7 @@ add_library(gunrunners_core STATIC
   src/game/world_hints.cpp
   src/game/world_actors.cpp
   src/game/world_dark.cpp
+  src/game/world_depth.cpp
   src/game/world_sludge.cpp
   src/game/world_maglev.cpp
   src/game/world_chopper.cpp

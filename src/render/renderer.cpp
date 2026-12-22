@@ -499,7 +499,8 @@ Texture::~Texture()
 }
 
 Texture::Texture(Texture&& o) noexcept
-  : mTex(o.mTex), mW(o.mW), mH(o.mH), mAnchorX(o.mAnchorX), mAnchorY(o.mAnchorY), mGeneration(o.mGeneration)
+  : mTex(o.mTex), mW(o.mW), mH(o.mH), mAnchorX(o.mAnchorX), mAnchorY(o.mAnchorY), mGeneration(o.mGeneration),
+    mOpaqueTop(o.mOpaqueTop), mOpaqueBottom(o.mOpaqueBottom)
 {
   o.mTex = nullptr;
 }
@@ -516,6 +517,8 @@ Texture& Texture::operator=(Texture&& o) noexcept
     mAnchorX = o.mAnchorX;
     mAnchorY = o.mAnchorY;
     mGeneration = o.mGeneration;
+    mOpaqueTop = o.mOpaqueTop;
+    mOpaqueBottom = o.mOpaqueBottom;
     o.mTex = nullptr;
   }
   return *this;
@@ -556,7 +559,21 @@ Texture Renderer::createTexture(
     mRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, w, h);
   SDL_UpdateTexture(tex, nullptr, px.data(), w * 4);
   SDL_SetTextureBlendMode(tex, SDL_BLENDMODE_BLEND);
-  return Texture(tex, w, h, mirrorX ? float(w) - anchorX : anchorX, anchorY, mGeneration);
+  Texture t(tex, w, h, mirrorX ? float(w) - anchorX : anchorX, anchorY, mGeneration);
+  // The middle column's first solid run (see Texture::opaqueTop).
+  int top = -1, bottom = -1;
+  for (int y = 0; y < h; ++y)
+  {
+    const bool solid = (px[std::size_t(y) * std::size_t(w) + std::size_t(w / 2)] >> 24) >= 160;
+    if (solid && top < 0)
+      top = y;
+    if (!solid && top >= 0)
+      break;
+    if (solid)
+      bottom = y + 1;
+  }
+  t.setOpaqueRows(top, bottom);
+  return t;
 }
 
 void Renderer::drawAlphaGrid(const std::vector<float>& alpha, int cols, int rows, float x, float y, float cellW,
@@ -710,6 +727,33 @@ void Renderer::drawLine(float x0, float y0, float x1, float y1, float width, Col
     const float t = float(i) / float(steps);
     fillRect(x0 + dx * t - width * 0.5f, y0 + dy * t - width * 0.5f, width, width, c, b);
   }
+#endif
+}
+
+void Renderer::drawQuad(const Texture* t, const QuadCorner (&q)[4], Blend b)
+{
+#if SDL_VERSION_ATLEAST(2, 0, 18)
+  SDL_Vertex v[4];
+  for (int i = 0; i < 4; ++i)
+    v[i] = {{q[i].x, q[i].y}, {Uint8(redOf(q[i].c)), Uint8(greenOf(q[i].c)), Uint8(blueOf(q[i].c)), Uint8(alphaOf(q[i].c))},
+      {q[i].u, q[i].v}};
+  static const int idx[6] = {0, 1, 2, 0, 2, 3};
+  SDL_Texture* tex = nullptr;
+  if (t && *t)
+  {
+    noteDraw(*t);
+    tex = t->get();
+    SDL_SetTextureBlendMode(tex, b == Blend::Add ? SDL_BLENDMODE_ADD : SDL_BLENDMODE_BLEND);
+    SDL_SetTextureAlphaMod(tex, 255);
+    SDL_SetTextureColorMod(tex, 255, 255, 255);
+  }
+  else
+    SDL_SetRenderDrawBlendMode(mRenderer, b == Blend::Add ? SDL_BLENDMODE_ADD : SDL_BLENDMODE_BLEND);
+  SDL_RenderGeometry(mRenderer, tex, v, 4, idx, 6);
+#else
+  (void)t;
+  (void)q;
+  (void)b;
 #endif
 }
 
