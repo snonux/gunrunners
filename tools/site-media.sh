@@ -58,7 +58,7 @@ portraits() {
 clip() {
   local name=$1 level=$2 character=$3 from=$4 secs=$5
   local frames=$(((from + secs) * 60))
-  "$BIN" --headless --autoplay --skip-menu --no-cutscenes --start "$level" --character "$character" \
+  "$BIN" --headless --depth --autoplay --skip-menu --no-cutscenes --start "$level" --character "$character" \
     --frames "$frames" --audio-out "$TMP/$name.wav" --raw-out - |
     ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgra -s 1280x720 -r 60 -i - -ss "$from" \
       -c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p "$TMP/$name.mp4"
@@ -99,7 +99,7 @@ shots() {
   local n tick
   for n in $SHOT_LEVELS; do
     tick=$(shot_tick "$n")
-    "$BIN" --headless --autoplay --skip-menu --no-cutscenes --start "$n" --character $((n % 6)) \
+    "$BIN" --headless --depth --autoplay --skip-menu --no-cutscenes --start "$n" --character $((n % 6)) \
       --no-audio --frames $((tick + 1)) --screenshots "$tick" --screenshot-prefix "$TMP/shot${n}_" > /dev/null
     magick "$TMP/shot${n}_$tick.png" -quality 82 "$SITE/shots/level$(printf %02d "$n").jpg"
   done
