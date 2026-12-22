@@ -58,7 +58,11 @@ portraits() {
 clip() {
   local name=$1 level=$2 character=$3 from=$4 secs=$5
   local frames=$(((from + secs) * 60))
-  "$BIN" --headless --depth --autoplay --skip-menu --no-cutscenes --start "$level" --character "$character" \
+  # A clean screen like a trailer's: no tips, voice subtitles or guide arrow.
+  mkdir -p "$TMP/saves_$name"
+  printf 'gunrunners-profile 1\ncontrol assist.hints 0\ncontrol assist.guide 0\ncontrol opt.subtitles 0\n' \
+    > "$TMP/saves_$name/profile.txt"
+  "$BIN" --headless --depth --save-dir "$TMP/saves_$name" --autoplay --skip-menu --no-cutscenes --start "$level" --character "$character" \
     --frames "$frames" --audio-out "$TMP/$name.wav" --raw-out - |
     ffmpeg -loglevel error -y -f rawvideo -pix_fmt bgra -s 1280x720 -r 60 -i - -ss "$from" \
       -c:v libx264 -preset slow -crf 27 -pix_fmt yuv420p "$TMP/$name.mp4"
