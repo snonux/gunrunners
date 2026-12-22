@@ -3602,6 +3602,7 @@ private:
   void drawDepthShadows(Renderer& r, float camX, float camY, float alpha) const;
   void drawDepthBlob(Renderer& r, float camX, float camY, float x, float feetY, float w) const;
   void drawDepthFront(Renderer& r, float camX) const;
+  void drawDepthPlatforms(Renderer& r, float camX, float camY, float alpha) const;
 
   std::shared_ptr<const Level> mLevel; // immutable; copies of the world share it
   CollisionMap mMap;

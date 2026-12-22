@@ -195,6 +195,7 @@ void World::draw(Renderer& r, int frame, float alpha) const
   drawTiles(r, camX, camY, frame);
   drawDepthShadows(r, camX, camY, alpha); // 2.5D DEPTH: shadows on the floors (world_depth.cpp)
   drawLayers(r, camX, camY, frame);
+  drawDepthPlatforms(r, camX, camY, alpha); // 2.5D: the moving platforms' sides (world_depth.cpp)
   drawPlatforms(r, camX, camY, frame, alpha);
   drawJungleBack(r, camX, camY, frame, alpha);
   drawTempleBack(r, camX, camY, frame, alpha);

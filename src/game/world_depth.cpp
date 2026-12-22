@@ -1,14 +1,14 @@
-// 2.5D DEPTH (PLAY OPTIONS, or --depth): a 3D feel for the 2D playfield,
-// drawing only. Every block is a box reaching back into the screen towards
-// one vanishing point, so walking past it shows its top, bottom or sides
-// turning; blocks cast a soft shadow on the scenery behind them; a haze
-// pushes that scenery back; actors throw a shadow on the floor they stand
-// over; neon signs become lit slabs; a few dark near boxes slide past along
-// the bottom edge. Collision, cameras and the bot see none of it: the front
-// faces are exactly the blocks of the flat game.
+// 2.5D GRAPHICS (F3, the title screen, PLAY OPTIONS; --depth / --flat): a
+// 3D feel for the 2D playfield, drawing only. Every block is a box reaching
+// back into the screen towards one vanishing point, so walking past it shows
+// its top, bottom or sides turning; blocks cast a soft shadow on the scenery
+// behind them; a haze pushes that scenery back; actors throw a shadow on the
+// floor they stand over; moving platforms get a deck; neon signs become lit
+// slabs; a few dark near boxes slide past along the bottom edge. Collision,
+// cameras and the bot see none of it: the front faces are exactly the blocks
+// of the flat game.
 
 #include "game/world.hpp"
-#include "game/toon_draw.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -77,8 +77,11 @@ bool World::depthOn() const
   return mPlay.depth && !mTop.on && !mZero.wireframe && !mManor.split.on && !mPinball && !mFlight;
 }
 
-// A block the generic tile code draws as a plain textured square (not one
-// a level's own art draws as something else).
+// A block that is a box in the 2.5D look: any solid block, the ones a
+// level's own art draws (city buildings, crates, shutters, ...) too, whose
+// sides then take the theme's block art; not the switching layers (they
+// have their own slabs) or the props that sit in blocks (mirror ball,
+// speakers), which are round things, not boxes.
 bool World::depthPlainSolid(int tx, int ty) const
 {
   if (tx < 0 || ty < 0 || tx >= mLevel->width || ty >= mLevel->height)
@@ -88,10 +91,6 @@ bool World::depthPlainSolid(int tx, int ty) const
   for (const auto& b : mBreakables)
     if (b.look != 0 && b.look != 3 && b.look != 6 && !b.broken && tx >= b.x0 && tx <= b.x1 && ty >= b.y0 && ty <= b.y1)
       return false;
-  if ((mWarehouse.on && warehouseDrawsBlock(tx, ty)) || (mWardrobe.on && wardrobeDrawsBlock(tx, ty)) ||
-      (mWriters.on && writersDrawsBlock(tx, ty)) || (mCity.on && cityDrawsBlock(tx, ty)) ||
-      ((mToon.on || mInk.on) && toonDrawsBlock(*this, tx, ty)))
-    return false;
   return true;
 }
 
@@ -358,12 +357,94 @@ void World::drawDepthShadows(Renderer& r, float camX, float camY, float alpha) c
     if (x > -160.0f && x < float(kScreenW) + 160.0f)
       drawDepthBlob(r, camX, camY, x, float(b.y + 1) * kCellPx - camY, 2.6f * kCellPx);
   }
+  for (const auto& v : mVehicles)
+  {
+    const float x = (float(v.prevX) + float(v.x - v.prevX) * alpha + float(v.w) * 0.5f) * kCellPx - camX;
+    const float y = (float(v.prevY + 1) + float(v.y - v.prevY) * alpha) * kCellPx - camY;
+    if (x > -300.0f && x < float(kScreenW) + 300.0f)
+      drawDepthBlob(r, camX, camY, x, y, float(v.w) * kCellPx * 1.1f);
+  }
   const auto& p = mPlayer;
   if (!p.hidden && p.tube < 0 && p.vehicle < 0)
   {
     const float x = (float(p.prevX) + float(p.x - p.prevX) * alpha + 1.5f) * kCellPx - camX;
     const float y = (float(p.prevY + 1) + float(p.y - p.prevY) * alpha) * kCellPx - camY;
     drawDepthBlob(r, camX, camY, x, y, 4.0f * kCellPx);
+  }
+}
+
+// Moving platforms (lifts, gondolas, path platforms), before they are
+// drawn: the same boxes as the blocks, as thick as their deck.
+void World::drawDepthPlatforms(Renderer& r, float camX, float camY, float alpha) const
+{
+  if (!depthOn())
+    return;
+  const float k = depthK(), vx = vanishX(), vy = vanishY();
+  const Texture& tex = mArt.platform;
+  const int top = std::max(0, tex.opaqueTop());
+  const int bottom = tex.opaqueBottom() > top ? tex.opaqueBottom() : tex.h();
+  auto back = [&](float x, float y, float& bx, float& by) {
+    bx = x + (vx - x) * k;
+    by = y + (vy - y) * k;
+  };
+  // One face from the front edge (ax, ay)-(bx, by), flat coloured.
+  auto face = [&](const Texture* t, float ax, float ay, float bx, float by, const float (&uv)[8], Color front, Color rear) {
+    float cx, cy, dx, dy;
+    back(ax, ay, cx, cy);
+    back(bx, by, dx, dy);
+    const Renderer::QuadCorner q[4] = {
+      {ax, ay, uv[0], uv[1], front},
+      {bx, by, uv[2], uv[3], front},
+      {dx, dy, uv[4], uv[5], rear},
+      {cx, cy, uv[6], uv[7], rear},
+    };
+    r.drawQuad(t, q);
+    r.drawLine(cx, cy, dx, dy, kEdgeW, kEdgeInk);
+    r.drawLine(ax, ay, cx, cy, kEdgeW, kEdgeInk);
+    r.drawLine(bx, by, dx, dy, kEdgeW, kEdgeInk);
+  };
+  for (std::size_t i = 0; i < mPlatforms.size(); ++i)
+  {
+    const auto& pl = mPlatforms[i];
+    // As drawPlatforms: the ones a level's own art draws are left to it.
+    if (pl.once || pl.mode == PlatformMode::Sink || pl.mode == PlatformMode::Rise || pl.id.rfind("plate:", 0) == 0 ||
+        pl.id == "seedhead" || pl.fleet || pl.crane || (mDish.on && pl.dead))
+      continue;
+    if (mFly.on && std::any_of(mFly.trusses.begin(), mFly.trusses.end(), [&](const auto& t) { return t.platform == int(i); }))
+      continue;
+    const float x = (float(pl.prevX) + (float(pl.x) - float(pl.prevX)) * alpha) * kCellPx - camX;
+    const float y = (float(pl.prevY) + (float(pl.y) - float(pl.prevY)) * alpha) * kCellPx - camY;
+    const float w = float(pl.w) * kCellPx;
+    if (x > float(kScreenW) + 200.0f || x + w < -200.0f || y > float(kScreenH) + 200.0f || y < -200.0f)
+      continue;
+    const bool gondola = pl.mode == PlatformMode::Pulley || mFreeFall;
+    const float y0 = gondola ? y : y - tex.anchorY() + float(top);
+    const float y1 = gondola ? y + 16.0f : y - tex.anchorY() + float(bottom);
+    const Texture* t = gondola ? nullptr : &tex;
+    const Color steel = gondola ? rgb(150, 170, 205) : shade(1.0f), steelRear = gondola ? rgb(60, 70, 96) : shade(0.6f);
+    const float v0 = float(top) / float(tex.h()), v1 = float(bottom) / float(tex.h());
+    if (y0 > vy)
+    {
+      const float uv[8] = {0, v0, 1, v0, 1, v0 + (v1 - v0) * 0.6f, 0, v0 + (v1 - v0) * 0.6f};
+      face(t, x, y0, x + w, y0, uv, steel, steelRear);
+    }
+    if (y1 < vy)
+    {
+      const float uv[8] = {0, v1, 1, v1, 1, v1, 0, v1};
+      face(nullptr, x, y1, x + w, y1, uv, rgb(40, 44, 60), rgb(20, 22, 32));
+    }
+    const Color sideFront = gondola ? rgb(90, 104, 136) : scaled(mTheme.platform, 0.8f, 255);
+    const Color sideRear = scaled(sideFront, 0.5f, 255);
+    if (x > vx)
+    {
+      const float uv[8] = {0, v0, 0, v1, 0.2f, v1, 0.2f, v0};
+      face(t, x, y0, x, y1, uv, sideFront, sideRear);
+    }
+    if (x + w < vx)
+    {
+      const float uv[8] = {1, v0, 1, v1, 0.8f, v1, 0.8f, v0};
+      face(t, x + w, y0, x + w, y1, uv, sideFront, sideRear);
+    }
   }
 }
 

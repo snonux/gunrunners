@@ -30,6 +30,7 @@ public:
     Quit, // window closed
     CycleTheme,
     ToggleFullscreen, // F11 or Alt+Enter
+    ToggleDepth,      // F3: 2.5D graphics on or off
     Pause,            // the window lost focus or a gamepad was unplugged
   };
 

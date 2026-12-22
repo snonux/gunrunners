@@ -172,8 +172,8 @@ int main()
     tap(g, 640.0f, 500.0f); // blank space cannot activate an option
     check(Profile::load(saves).controls["opt.holdfire"] == std::vector<int>{0},
       "play options: blank last-page rows do nothing");
-    tap(g, 640.0f, 230.0f); // 2.5D DEPTH, alone on the last page
-    check(Profile::load(saves).controls["opt.depth"] == std::vector<int>{1},
+    tap(g, 640.0f, 230.0f); // 2.5D GRAPHICS (on at first), alone on the last page
+    check(Profile::load(saves).controls["opt.depth"] == std::vector<int>{0},
       "play options: the last page's option changes the saved preference");
     tap(g, 640.0f, 230.0f); // restore it
     tap(g, 640.0f, 310.0f);
