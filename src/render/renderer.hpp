@@ -46,6 +46,17 @@ public:
   float anchorY() const { return mAnchorY; }
   std::uint32_t generation() const { return mGeneration; }
   explicit operator bool() const { return mTex != nullptr; }
+  // Where the texture's middle column is first solid (alpha 160 or more),
+  // top row and the row past its end; -1 for a texture not made by
+  // Renderer::createTexture or with no such run. The 2.5D look finds a
+  // platform's deck by it (world_depth.cpp).
+  int opaqueTop() const { return mOpaqueTop; }
+  int opaqueBottom() const { return mOpaqueBottom; }
+  void setOpaqueRows(int top, int bottom)
+  {
+    mOpaqueTop = top;
+    mOpaqueBottom = bottom;
+  }
 
 private:
   SDL_Texture* mTex = nullptr;
@@ -54,6 +65,8 @@ private:
   float mAnchorX = 0.0f;
   float mAnchorY = 0.0f;
   std::uint32_t mGeneration = 0;
+  int mOpaqueTop = -1;
+  int mOpaqueBottom = -1;
 };
 
 struct DrawOpts
@@ -172,6 +185,19 @@ public:
   void fillRect(float x, float y, float w, float h, Color c, Blend b = Blend::Alpha);
   // A line of any angle, `width` px thick (laser sights, cables).
   void drawLine(float x0, float y0, float x1, float y1, float width, Color c, Blend b = Blend::Alpha);
+
+  // A quadrilateral: corners (x, y) in order around it, each with texture
+  // coordinates (u, v, 0..1 across `t`) and a colour that modulates the
+  // texture (or fills, without one), blended across the face. Two
+  // triangles, 0-1-2 and 0-2-3. For the 2.5D look's block sides and the
+  // actors' floor shadows (world_depth.cpp). Without SDL_RenderGeometry
+  // (SDL older than 2.0.18) nothing is drawn.
+  struct QuadCorner
+  {
+    float x, y, u, v;
+    Color c;
+  };
+  void drawQuad(const Texture* t, const QuadCorner (&q)[4], Blend b = Blend::Alpha);
 
   // A cols x rows grid of alpha values (0..1) in colour c, stretched over
   // the rectangle at (x, y) with smooth filtering between cell centres: soft

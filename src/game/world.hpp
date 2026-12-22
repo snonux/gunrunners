@@ -1859,6 +1859,7 @@ public:
     bool swapOnDeath = false;    // a runner who dies is out for the level; all down starts it over
     bool guide = false;          // the guide arrow: the way to every item and bot left, then the exit
     bool hints = false;          // tips on how to get on, and the way to the exit when stuck (world_hints.cpp)
+    bool depth = false;          // 2.5D DEPTH: blocks drawn as boxes, shadows, haze (world_depth.cpp); looks only
   };
   void setPlayOptions(const PlayOptions& o)
   {
@@ -3593,6 +3594,15 @@ private:
   void drawTiles(Renderer& r, float camX, float camY, int frame) const;
   void drawPlayer(Renderer& r, float camX, float camY, int frame, float alpha) const;
   void drawHud(Renderer& r, int frame) const;
+  // world_depth.cpp: the 2.5D look (PlayOptions::depth)
+  bool depthOn() const;
+  bool depthPlainSolid(int tx, int ty) const;
+  void drawDepthBehind(Renderer& r, float camX, float camY) const;
+  void drawDepthFaces(Renderer& r, float camX, float camY) const;
+  void drawDepthShadows(Renderer& r, float camX, float camY, float alpha) const;
+  void drawDepthBlob(Renderer& r, float camX, float camY, float x, float feetY, float w) const;
+  void drawDepthFront(Renderer& r, float camX) const;
+  void drawDepthPlatforms(Renderer& r, float camX, float camY, float alpha) const;
 
   std::shared_ptr<const Level> mLevel; // immutable; copies of the world share it
   CollisionMap mMap;

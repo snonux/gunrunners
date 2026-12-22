@@ -263,6 +263,7 @@ changes them (see below):
 | Enter | A (or Start) | confirm in menus |
 | Esc / Backspace | B | back out of a menu (Esc on the title screen quits) |
 | T | | cycle theme (Neon Overdrive, Lost Temple, Station Zero) |
+| F3 | | 2.5D graphics on or off |
 | F11 / Alt+Enter | | fullscreen on or off |
 
 **Running.** Every runner can run: tap left or right once, then press the
@@ -298,11 +299,11 @@ always answer the arrows, Enter, Esc, the d-pad, A, B and Start, Esc and
 Start always pause, and the left stick always walks.
 
 **Assists and play options.** ASSISTS and PLAY OPTIONS in SETTINGS
-switch these on or off (all off to start with, except GUIDE ARROW and VOICE
-SUBTITLES). None of them is a cheat: records and bonus stars still count.
+switch these on or off (all off to start with, except GUIDE ARROW, VOICE
+SUBTITLES and 2.5D GRAPHICS). None of them is a cheat: records and bonus stars still count.
 ASSISTS has JUMP HELP, HALF DAMAGE, GAME SPEED 75%, GUIDE ARROW and SWAP
 RUNNER ON DEATH; PLAY OPTIONS has HOLD TO FIRE, DOWN + JUMP LEAVES A RIDE,
-REDUCED EFFECTS, RUNNER VOICES and VOICE SUBTITLES.
+REDUCED EFFECTS, RUNNER VOICES, VOICE SUBTITLES and 2.5D GRAPHICS.
 
 | Option | What it does |
 |---|---|
@@ -313,10 +314,19 @@ REDUCED EFFECTS, RUNNER VOICES and VOICE SUBTITLES.
 | GAME SPEED 75% | everything runs slower, except in levels that keep time with the music |
 | GUIDE ARROW | a blinking arrow at the edge of the screen points the way to the nearest thing still missing for 100% (a gem, a G-U-N letter, a crate of merchandise or a weapon you don't have yet, a gem cache, a bot), along a route the runner you play can really take (their own jump height and arc, ladders, pipes, crawlspaces; in the air it shows which way to steer); once everything is done it points to the exit. When that thing is already on the screen the arrow stays away, unless nothing has been taken for 10 seconds; then a small arrow over it shows it too. Gold for items, red for bots, green for the exit; pointing down while you walk means crawl, and next to a crate or bot it turns to face it (down: crouch and shoot). Not in bonus levels |
 | REDUCED EFFECTS | no screen shake and no flashes of light |
+| 2.5D GRAPHICS | blocks become boxes with tops and sides, with shadows and haze (F3 switches it any time); looks only, play is the same |
 | SWAP RUNNER ON DEATH | a runner who dies is out for the rest of the level, and the next runner takes over at the checkpoint with full hearts; once every runner is down, the level starts over from the beginning with all of them back |
 
 After a death, Jump or Fire skips ahead to the retry. The game pauses by
 itself when its window loses focus or a gamepad is unplugged.
+
+**2.5D graphics** (on to start with) give the flat playfield a 3D feel:
+every block becomes a box with a top and sides that turn as you walk past,
+platforms get a deck, blocks and runners cast shadows, and the scenery sits
+back in a light haze. It is looks only: every jump, hit and level plays
+exactly the same. Press F3 at any time, mid-level too, or pick 2.5D
+GRAPHICS on the title screen or in PLAY OPTIONS. The game remembers your
+choice; `--depth` and `--flat` set it for one run.
 
 **Fullscreen** fills your screen with no window frame. Press F11 or
 Alt+Enter, or pick FULLSCREEN on the title screen or in the pause menu. The

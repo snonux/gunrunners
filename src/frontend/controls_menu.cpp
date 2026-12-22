@@ -50,6 +50,7 @@ const AssistRow kAssistRows[] = {
   {1, "opt.calm", "REDUCED EFFECTS", "No screen shake and no flashes of light."},
   {1, "opt.voices", "RUNNER VOICES", "The runners talk about what they see. SAY A LINE (V) for more."},
   {1, "opt.subtitles", "VOICE SUBTITLES", "What the runners say, written at the bottom of the screen."},
+  {1, "opt.depth", "2.5D GRAPHICS", "Blocks become boxes with sides and tops, with shadows (F3). Looks only: play is the same."},
 };
 const char* const kVoiceLevels[] = {"OFF", "QUIET", "NORMAL", "LOUD"};
 constexpr int kVoiceDefault = 2;
@@ -334,16 +335,28 @@ void Game::renderControls()
 
 bool Game::assistOn(const char* key) const
 {
-  // Subtitles, the guide arrow and the hints are on until switched off;
-  // everything else starts off.
+  // Subtitles, the guide arrow, the hints and 2.5D graphics are on until
+  // switched off; everything else starts off.
   const std::string k = key;
-  return playOption(key, k == "opt.subtitles" || k == "assist.guide" || k == "assist.hints");
+  return playOption(key, k == "opt.subtitles" || k == "assist.guide" || k == "assist.hints" || k == "opt.depth");
 }
 
 bool Game::playOption(const char* key, bool fallback) const
 {
   const auto it = mProfile.controls.find(key);
   return it == mProfile.controls.end() || it->second.empty() ? fallback : it->second[0] != 0;
+}
+
+void Game::toggleDepth()
+{
+  const bool on = !playOptions().depth;
+  mOptions.depth = -1; // the profile decides from now on
+  mProfile.controls["opt.depth"] = {on ? 1 : 0};
+  saveProfile();
+  for (World* w : {mWorld.get(), mMainWorld.get()})
+    if (w)
+      w->setPlayOptions(playOptions());
+  notice(on ? "2.5D GRAPHICS ON  (F3)" : "2.5D GRAPHICS OFF  (F3)");
 }
 
 World::PlayOptions Game::playOptions() const
@@ -359,6 +372,7 @@ World::PlayOptions Game::playOptions() const
   o.swapOnDeath = playOption("opt.swapdeath");
   o.guide = assistOn("assist.guide");
   o.hints = assistOn("assist.hints");
+  o.depth = mOptions.depth >= 0 ? mOptions.depth != 0 : assistOn("opt.depth");
   return o;
 }
 

@@ -157,6 +157,7 @@ void printUsage()
     "  --skip-menu          start straight in the level (after its briefing)\n"
     "  --cheats             the pause menu shows CHEATS without the code\n"
     "  --no-cutscenes       skip the opening, briefings and episode endings\n"
+    "  --depth, --flat      2.5D graphics on or off for this run, whatever the profile says\n"
     "  --hard               HARD: more enemies in every level\n"
     "  --cutscene NAME      play cutscenes/NAME.txt, then quit\n"
     "  --data-dir PATH      where levels/ and cutscenes/ are\n"
@@ -196,7 +197,7 @@ void printUsage()
     "Keys: arrows/WASD move, X/Ctrl jump, Z/Space fire, Enter confirm,\n"
     "      C switch runner, E get in or out of a vehicle, Esc/P pause menu\n"
     "      (save, load, quit), T cycle theme, F5 quick save, F9 quick load,\n"
-    "      F11 or Alt+Enter fullscreen\n"
+    "      F3 2.5D graphics on/off, F11 or Alt+Enter fullscreen\n"
     "Gamepad: stick/d-pad move, A jump, X/B/RB/RT fire, Y switch runner, LB vehicle,\n"
     "      Start pause menu, Back map; the right stick aims at any angle and fires\n"
     "SETTINGS on the title screen or in the pause menu: difficulty, controls\n"
@@ -339,6 +340,10 @@ bool parseArgs(int argc, char** argv, CliOptions& o)
       o.game.startLevel = std::atoi(next());
     else if (a == "--no-cutscenes")
       o.game.noCutscenes = true;
+    else if (a == "--depth")
+      o.game.depth = 1;
+    else if (a == "--flat")
+      o.game.depth = 0;
     else if (a == "--hard")
       o.game.hard = true;
     else if (a == "--snonux")
@@ -778,6 +783,9 @@ void WindowedRun::handleEvent(const SDL_Event& ev)
       break;
     case Controls::Action::ToggleFullscreen:
       toggleFullscreen();
+      break;
+    case Controls::Action::ToggleDepth:
+      game.toggleDepth();
       break;
     case Controls::Action::Pause:
       game.pauseLevel();

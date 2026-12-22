@@ -50,6 +50,7 @@ struct GameOptions
   bool touch = false;   // on-screen gamepad: offer its TOUCH PAD size
   bool voiceLog = false; // print the runners' lines as they trigger and play
   bool snonux = false;   // Snonux, the secret runner, unlocked for this run
+  int depth = -1;        // 2.5D GRAPHICS for this run: 1 on, 0 off (flat), -1 as the profile says
 };
 
 // Top-level mode management, the equivalent of RigelEngine's
@@ -84,6 +85,10 @@ public:
   }
   void render();
   void cycleTheme();
+  // 2.5D GRAPHICS on or off (F3, the title screen, PLAY OPTIONS): saved in
+  // the profile, and the level being played changes at once.
+  void toggleDepth();
+  bool depthOn() const { return playOptions().depth; }
   // A device reset (recoverRender) leaves every texture dead. dropTextures
   // lets go of the game's, in this order: the art (emptied in place, as
   // worlds, the cutscene's clip kit and the runner editor keep references to

@@ -170,6 +170,8 @@ std::vector<std::string> Game::titleItems() const
     items.emplace_back("TRAINING STAGE");
   // Difficulty, controls, assists, play options and fullscreen.
   items.emplace_back("SETTINGS");
+  // The look, switched right here (also F3, and PLAY OPTIONS).
+  items.emplace_back(depthOn() ? "2.5D GRAPHICS: ON" : "2.5D GRAPHICS: OFF");
 #ifndef __EMSCRIPTEN__
   // A browser page has no libcurl and nothing to quit to.
   items.emplace_back("CLOUD SAVES");
@@ -257,6 +259,10 @@ void Game::tickTitle(const Input& raw)
   else if (item == "RERUNS")
   {
     openList(ListKind::Reruns);
+  }
+  else if (item.rfind("2.5D GRAPHICS", 0) == 0)
+  {
+    toggleDepth();
   }
   else if (item == "SETTINGS")
   {

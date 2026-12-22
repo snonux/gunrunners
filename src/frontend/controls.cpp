@@ -89,6 +89,8 @@ Controls::Action Controls::handleEvent(const SDL_Event& ev)
       if (ev.key.keysym.sym == SDLK_F11 ||
           ((ev.key.keysym.sym == SDLK_RETURN || ev.key.keysym.sym == SDLK_KP_ENTER) && (ev.key.keysym.mod & KMOD_ALT)))
         return Action::ToggleFullscreen;
+      if (ev.key.keysym.sym == SDLK_F3 && !mBindings.keyBound(SDL_SCANCODE_F3))
+        return Action::ToggleDepth;
       break;
     case SDL_CONTROLLERDEVICEADDED:
       open(ev.cdevice.which);

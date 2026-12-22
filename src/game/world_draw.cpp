@@ -151,6 +151,8 @@ void World::draw(Renderer& r, int frame, float alpha) const
   if (mFinale.on)
     drawFinaleSet(r, *this, mArt, camX, camY, frame, alpha); // Level 42: the wagons' flats, backstage, the arena's wall
 
+  drawDepthBehind(r, camX, camY); // 2.5D DEPTH: haze and the blocks' shadows (world_depth.cpp)
+
   const int tx0 = std::max(0, int(camX / kTilePx) - 1);
   const int tx1 = std::min(mLevel->width - 1, int((camX + float(kScreenW)) / kTilePx) + 1);
   for (const auto& d : mLevel->decorations)
@@ -191,7 +193,9 @@ void World::draw(Renderer& r, int frame, float alpha) const
   if (mGarden.on)
     drawGardenWalls(r, camX, camY, frame); // Level 25: the soil behind the burrows
   drawTiles(r, camX, camY, frame);
+  drawDepthShadows(r, camX, camY, alpha); // 2.5D DEPTH: shadows on the floors (world_depth.cpp)
   drawLayers(r, camX, camY, frame);
+  drawDepthPlatforms(r, camX, camY, alpha); // 2.5D: the moving platforms' sides (world_depth.cpp)
   drawPlatforms(r, camX, camY, frame, alpha);
   drawJungleBack(r, camX, camY, frame, alpha);
   drawTempleBack(r, camX, camY, frame, alpha);
@@ -1435,6 +1439,7 @@ void World::draw(Renderer& r, int frame, float alpha) const
   drawSeaFront(r, camX, camY, frame);
   drawProps(r, camX, camY, frame, true);
 
+  drawDepthFront(r, camX); // 2.5D DEPTH: the near layer (world_depth.cpp)
   if (mSplitPass != 0)
     return; // Both Sides: the HUD goes over both halves (drawSplit)
   if (mSweeps.on)
@@ -1457,6 +1462,8 @@ void World::drawTiles(Renderer& r, float camX, float camY, int frame) const
   const int ty0 = std::max(0, int(camY / kTilePx) - 1);
   const int tx1 = std::min(mLevel->width - 1, int((camX + float(kScreenW)) / kTilePx) + 1);
   const int ty1 = std::min(mLevel->height - 1, int((camY + float(kScreenH)) / kTilePx) + 1);
+
+  drawDepthFaces(r, camX, camY); // 2.5D DEPTH: the boxes' sides, behind everything here (world_depth.cpp)
 
   // Climbables first, so platforms and walls overlap their ends.
   for (int ty = ty0; ty <= ty1; ++ty)
