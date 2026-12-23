@@ -1,1 +1,1 @@
-Fixed Android updates keeping old level files. The recovery ladder beside Rooftop Run's neon stairs now appears after updating, without clearing app data or losing saves. Level files, fonts and certificates refresh from the installed APK on startup.
+New 2.5D graphics in every level: blocks become boxes with depth, platforms get decks, with soft shadows and haze. Gameplay is unchanged. It is on by default; switch it any time with F3, the 2.5D GRAPHICS item on the title screen, or PLAY OPTIONS.
