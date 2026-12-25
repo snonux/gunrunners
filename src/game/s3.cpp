@@ -383,10 +383,44 @@ size_t appendBody(char* data, size_t size, size_t count, void* user)
   return bytes;
 }
 
-int transferProgress(void* user, curl_off_t, curl_off_t, curl_off_t, curl_off_t)
+CURLcode performRequest(CURL* curl, const S3Active& active)
 {
-  const auto* active = static_cast<const S3Active*>(user);
-  return active && *active && !(*active)() ? 1 : 0;
+  if (!active)
+    return curl_easy_perform(curl);
+
+  // Some libcurl versions make no progress callbacks during a stalled
+  // connect. Bound the wait ourselves so quitting can cancel that phase too.
+  CURLM* multi = curl_multi_init();
+  if (!multi)
+    return CURLE_FAILED_INIT;
+  CURLcode result = CURLE_FAILED_INIT;
+  if (curl_multi_add_handle(multi, curl) == CURLM_OK)
+  {
+    int running = 0;
+    while (true)
+    {
+      if (!active())
+      {
+        result = CURLE_ABORTED_BY_CALLBACK;
+        break;
+      }
+      if (curl_multi_perform(multi, &running) != CURLM_OK)
+        break;
+      if (!running)
+      {
+        int left = 0;
+        const CURLMsg* message = curl_multi_info_read(multi, &left);
+        if (message && message->msg == CURLMSG_DONE)
+          result = message->data.result;
+        break;
+      }
+      if (curl_multi_poll(multi, nullptr, 0, 100, nullptr) != CURLM_OK)
+        break;
+    }
+    curl_multi_remove_handle(multi, curl);
+  }
+  curl_multi_cleanup(multi);
+  return result;
 }
 
 std::string escapeSegment(CURL* curl, const std::string& value)
@@ -445,12 +479,6 @@ bool configure(CURL* curl, const S3Config& config, const std::string& object,
   curl_easy_setopt(curl, CURLOPT_NOSIGNAL, 1L);
   if (active)
   {
-    // libcurl calls transferProgress about once a second even while it
-    // resolves, connects or waits on a silent server, so a cancel (S3Active
-    // turning false) aborts the request within about that.
-    curl_easy_setopt(curl, CURLOPT_NOPROGRESS, 0L);
-    curl_easy_setopt(curl, CURLOPT_XFERINFOFUNCTION, transferProgress);
-    curl_easy_setopt(curl, CURLOPT_XFERINFODATA, &active);
 #if LIBCURL_VERSION_NUM >= 0x075700
     // Without this, cleaning up a request aborted during its DNS lookup
     // joins the threaded resolver, i.e. waits for getaddrinfo to give up
@@ -512,7 +540,7 @@ bool s3PutFile(const S3Config& config, const std::string& object,
     curl_off_t(body.size()));
   curl_easy_setopt(request.handle, CURLOPT_WRITEFUNCTION, appendBody);
   curl_easy_setopt(request.handle, CURLOPT_WRITEDATA, &response);
-  const CURLcode result = curl_easy_perform(request.handle);
+  const CURLcode result = performRequest(request.handle, active);
   long status = 0;
   curl_easy_getinfo(request.handle, CURLINFO_RESPONSE_CODE, &status);
   if (result == CURLE_OK && status >= 200 && status < 300)
@@ -543,7 +571,7 @@ S3GetResult s3GetFile(const S3Config& config, const std::string& object,
   curl_easy_setopt(request.handle, CURLOPT_HTTPGET, 1L);
   curl_easy_setopt(request.handle, CURLOPT_WRITEFUNCTION, appendBody);
   curl_easy_setopt(request.handle, CURLOPT_WRITEDATA, &body);
-  const CURLcode result = curl_easy_perform(request.handle);
+  const CURLcode result = performRequest(request.handle, active);
   long status = 0;
   curl_easy_getinfo(request.handle, CURLINFO_RESPONSE_CODE, &status);
   if (result == CURLE_OK && status == 404)

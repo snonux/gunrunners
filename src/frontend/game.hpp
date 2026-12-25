@@ -365,8 +365,8 @@ private:
   void pollCloud();
   // For quitting: cancels the cloud refresh at once, gives uploads still
   // running a short grace period to finish, then cancels them too and waits
-  // for every worker. A cancelled request aborts within about a second
-  // (libcurl's progress callback), except that with libcurl older than 7.87
+  // for every worker. Requests check cancellation every 100 ms while
+  // waiting on the network, except that with libcurl older than 7.87
   // (no CURLOPT_QUICK_EXIT) one cancelled in its DNS lookup waits for
   // getaddrinfo to return.
   void cancelCloudSync();

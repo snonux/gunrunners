@@ -866,8 +866,7 @@ double secondsSince(std::chrono::steady_clock::time_point start)
 
 // A request cancelled by cancelAfter(300) ended because of the cancel: not
 // before it (so it really waited on the server, not failed at once) but
-// soon after it (libcurl's progress callback runs about once a second), and
-// with libcurl's error for a request aborted by the progress callback.
+// soon after it, with an abort rather than a timeout.
 bool abortedByCancel(std::chrono::steady_clock::time_point start, const std::string& error)
 {
   const double seconds = secondsSince(start);
@@ -918,7 +917,7 @@ void stalledTransfersAbort(const grtest::StallServer& server,
 }
 
 // The positive control: while S3Active stays true, a request on the silent
-// server keeps waiting; the progress callback does not end it on its own.
+// server keeps waiting across polls.
 // It ends only when its S3Active turns false after 1.2 s.
 void activeRequestsKeepWaiting(const S3Config& stalled, const std::filesystem::path& dir)
 {
@@ -1000,9 +999,16 @@ void stalledConnectAborts(const std::filesystem::path& dir)
   const auto start = std::chrono::steady_clock::now();
   check(s3GetFile(stalled, stalled.object("connect.sav"), (dir / "connect.sav").string(),
       &error, cancelAfter(300)) == S3GetResult::Error && abortedByCancel(start, error),
-    "a request stuck connecting aborts soon after the cancel");
+    "a download stuck connecting aborts soon after the cancel");
+  const std::string source = (dir / "connect-source.sav").string();
+  std::ofstream(source) << "gunrunners-save test\n";
+  error.clear();
+  const auto upload = std::chrono::steady_clock::now();
+  check(!s3PutFile(stalled, stalled.object("connect.sav"), source, &error, cancelAfter(300)) &&
+      abortedByCancel(upload, error),
+    "an upload stuck connecting aborts soon after the cancel");
   check(server.queuedConnections() == queued,
-    "the aborted request never got past connecting");
+    "the aborted requests never got past connecting");
 #else
   (void)dir; // not reached: Stall::Connect is Linux only (skipped above)
 #endif
