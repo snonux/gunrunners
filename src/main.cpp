@@ -210,7 +210,7 @@ void syncTouch(TouchControls& touch, Game& game)
 {
   touch.setEditing(game.touchEditing());
   touch.configure(game.inLevel() || game.touchEditing() ? TouchControls::Layout::Play : TouchControls::Layout::Menu,
-    game.touchSize());
+    game.touchSize(), game.tapScreen());
   if (touch.takeLayoutChange())
     game.setTouchLayout(touch.layout());
   else

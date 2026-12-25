@@ -63,8 +63,9 @@ public:
   // Feed every SDL event through here (after Controls).
   void handleEvent(const SDL_Event& ev, SDL_Window* window);
   // Call once per frame before read(): which layout, and the size setting
-  // (0 small, 1 medium, 2 large).
-  void configure(Layout layout, int size);
+  // (0 small, 1 medium, 2 large). The screen distinguishes menus sharing
+  // a layout, so a held touch can't activate the next menu.
+  void configure(Layout layout, int size, int screen = 0);
   // The buttons held now, plus any press since the last call, so a tap that
   // starts and ends between two ticks is not lost. Call once per tick.
   Input read();
@@ -225,6 +226,7 @@ private:
   bool buttonHeld(int b) const;
 
   Layout mLayout = Layout::Menu;
+  int mScreen = 0;
   float mScale = 1.0f;
   // The visible area in logical coordinates: the picture is 0..1280 x
   // 0..720, the bars beside or above it reach further.

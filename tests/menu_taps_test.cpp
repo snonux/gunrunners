@@ -45,7 +45,7 @@ void tap(Game& g, float x, float y)
 // Through the actual overlay too, with the large optional menu pad enabled.
 void fingerTap(Game& g, TouchControls& touch, float x, float y)
 {
-  touch.configure(TouchControls::Layout::Menu, 2);
+  touch.configure(TouchControls::Layout::Menu, 2, g.tapScreen());
   touch.setMenuPad(true);
   touch.setMenuNavigation(g.touchNavigationTargets());
   touch.touch(1, x, y);
@@ -118,6 +118,10 @@ int main()
       check(level.depthOn() != bool(depth) && level.world()->playOptions().depth != bool(depth) &&
           Profile::load(options.saveDir).controls["opt.depth"] == std::vector<int>{1 - depth},
         "graphics: Play Options switches the actual level and saves the displayed choice");
+      tap(level, 640, 230);
+      check(level.depthOn() == bool(depth) && level.world()->playOptions().depth == bool(depth) &&
+          Profile::load(options.saveDir).controls["opt.depth"] == std::vector<int>{depth},
+        "graphics: switching back updates the profile on disk");
     }
 
     // Large title rows have pages; the disabled first-page PREV does nothing.
@@ -146,6 +150,34 @@ int main()
       run(keys, 1);
       run(keys, 2, pressed(&Input::confirm));
       check(keys.inLevel(), "fast menus: releasing and pressing again starts immediately");
+    }
+
+    // Both fingers went down on the title. Lifting the second after
+    // runner select has been drawn must not pick the runner underneath.
+    {
+      Game menus(o, renderer, nullptr);
+      TouchControls fingers(renderer, true);
+      run(menus, 30);
+      auto sync = [&] {
+        fingers.configure(TouchControls::Layout::Menu, menus.touchSize(), menus.tapScreen());
+        fingers.setMenuNavigation(menus.touchNavigationTargets());
+      };
+      auto lift = [&](SDL_FingerID id) {
+        fingers.release(id);
+        for (const auto& point : fingers.takeTaps())
+          menus.tapAt(point.x, point.y);
+        run(menus, 3, fingers.read());
+        sync();
+      };
+      sync();
+      fingers.touch(1, 640, titleItem(0));
+      fingers.touch(2, 640, titleItem(1));
+      lift(1);
+      lift(2);
+      check(!menus.inLevel(), "fast menus: an old finger cannot choose the runner after redraw");
+      fingers.touch(3, 640, 400);
+      lift(3);
+      check(menus.inLevel(), "fast menus: a new finger can still choose the runner immediately");
     }
 
     // SDL maps the mouse into the same logical coordinates as the renderer.

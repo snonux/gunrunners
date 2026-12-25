@@ -296,20 +296,19 @@ void TouchControls::dropTextures()
     t = Texture();
 }
 
-void TouchControls::configure(Layout layout, int size)
+void TouchControls::configure(Layout layout, int size, int screen)
 {
-  // A finger pointing at a menu that just went away taps nothing.
-  if (layout != mLayout)
+  // Only fingers put down on the new screen may tap or drag there.
+  if (layout != mLayout || screen != mScreen)
   {
     mVehicleTapPending = false;
-    for (auto& f : mFingers)
-    {
-      f.dragging = true;
-      f.shooter = f.firing = false;
-      f.vehicleTap = false;
-    }
+    mFingers.clear();
+    mTaps.clear();
+    mDrag = {};
+    mTapped = {};
   }
   mLayout = layout;
+  mScreen = screen;
   mScale = kSizes[std::clamp(size, 0, 2)];
 }
 

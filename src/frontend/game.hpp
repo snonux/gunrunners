@@ -144,6 +144,7 @@ public:
   // Direct touch in the menus (taps.cpp): a tap at a point of the 1280x720
   // picture picks what is drawn there, and a drag scrolls (in the map it
   // pans). Each screen marks its tap targets as it draws itself.
+  int tapScreen() const { return int(mMode) * 16 + int(mMenu); }
   void tapAt(float x, float y);
   void dragBy(float dx, float dy);
   void menuClick(const SDL_MouseButtonEvent& button);
@@ -521,7 +522,6 @@ private:
   Input mTapInput;
   float mDragX = 0.0f, mDragY = 0.0f;
   int mDragStepsX = 0, mDragStepsY = 0;
-  int tapScreen() const { return int(mMode) * 16 + int(mMenu); }
 
   // Menus.
   Menu mMenu = Menu::None;
