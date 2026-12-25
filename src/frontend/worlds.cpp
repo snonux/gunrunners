@@ -107,7 +107,7 @@ void Game::tickWorlds(const Input& in)
     mWorldCursor = (mWorldCursor + side + row + kWorldCards) % kWorldCards;
     sound(Sfx::MenuMove);
   }
-  if (!(edge(&Input::confirm) || edge(&Input::jump)) || mModeTicks < 15)
+  if (!edge(&Input::confirm) && !edge(&Input::jump))
     return;
   if (const std::string lock = worldLock(mWorldCursor); !lock.empty())
   {

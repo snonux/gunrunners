@@ -126,6 +126,53 @@ int main()
     fingerTap(g, touch, 1180, 380); // disabled NEXT
     fingerTap(g, touch, 100, 380); // PREV
 
+    // A new press on a newly drawn menu should act immediately. A held
+    // confirm, in contrast, must never choose the next screen's first row.
+    {
+      Game fast(o, renderer, nullptr);
+      run(fast, 6);
+      tap(fast, 640, titleItem(1));
+      check(fast.worldSelect(), "fast menus: WORLD SELECT responds on the first tap");
+      tap(fast, 190, 240); // Episode 1
+      tap(fast, 640, 140); // Level 1
+      tap(fast, 640, 400); // selected runner
+      check(fast.inLevel(), "fast menus: one deliberate tap per screen starts the level");
+    }
+    {
+      Game keys(o, renderer, nullptr);
+      run(keys, 30);
+      run(keys, 6, pressed(&Input::confirm));
+      check(!keys.inLevel(), "fast menus: held confirm does not start the level");
+      run(keys, 1);
+      run(keys, 2, pressed(&Input::confirm));
+      check(keys.inLevel(), "fast menus: releasing and pressing again starts immediately");
+    }
+
+    // SDL maps the mouse into the same logical coordinates as the renderer.
+    // Ignore its duplicate of a touch, and let right click back out.
+    {
+      GameOptions desktop = o;
+      desktop.touch = false;
+      Game mouse(desktop, renderer, nullptr);
+      run(mouse, 30);
+      SDL_MouseButtonEvent button{};
+      button.x = 640;
+      button.y = 296; // WORLD SELECT
+      button.button = SDL_BUTTON_LEFT;
+      button.which = SDL_TOUCH_MOUSEID;
+      mouse.menuClick(button);
+      run(mouse, 2);
+      check(!mouse.worldSelect(), "mouse: a synthetic touch click is ignored");
+      button.which = 0;
+      mouse.menuClick(button);
+      run(mouse, 2);
+      check(mouse.worldSelect(), "mouse: a left click opens World Select");
+      button.button = SDL_BUTTON_RIGHT;
+      mouse.menuClick(button);
+      run(mouse, 2);
+      check(!mouse.worldSelect(), "mouse: a right click backs out");
+    }
+
     // WORLD SELECT: a locked episode stays shut, DEEP SPACE lists its first
     // level, BACK goes up a screen at a time.
     tap(g, 640.0f, titleItem(1));

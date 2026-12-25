@@ -82,6 +82,18 @@ void Game::tapPress(bool Input::*button)
   mTapInput.*button = true;
 }
 
+void Game::menuClick(const SDL_MouseButtonEvent& button)
+{
+  // SDL already maps mouse coordinates into the letterboxed game picture.
+  // A finger also generates a mouse event on some platforms.
+  if (inLevel() || mTapScreen != tapScreen() || button.which == SDL_TOUCH_MOUSEID)
+    return;
+  if (button.button == SDL_BUTTON_LEFT)
+    tapAt(float(button.x), float(button.y));
+  else if (button.button == SDL_BUTTON_RIGHT)
+    tapPress(&Input::back);
+}
+
 void Game::tapAt(float x, float y)
 {
   // The targets are from the last frame drawn; a tap meant for a screen

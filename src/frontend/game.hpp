@@ -146,6 +146,7 @@ public:
   // pans). Each screen marks its tap targets as it draws itself.
   void tapAt(float x, float y);
   void dragBy(float dx, float dy);
+  void menuClick(const SDL_MouseButtonEvent& button);
   // Visible navigation buttons take priority over the optional menu pad.
   std::vector<SDL_FRect> touchNavigationTargets() const;
   // The on-screen menu pad (d-pad, OK, BACK in menus), kept in the profile.

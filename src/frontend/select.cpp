@@ -87,7 +87,7 @@ bool Game::tickSelect(Input& in, const Input& raw)
   // cursor wraps).
   mSelectScroll += (float(mCursor) - mSelectScroll) * 0.22f;
 
-  const bool go = (edge(&Input::confirm) || edge(&Input::jump)) && mModeTicks > 20;
+  const bool go = edge(&Input::confirm) || edge(&Input::jump);
   if (go)
   {
     sound(Sfx::MenuSelect);
@@ -207,7 +207,7 @@ void Game::tickEditor(const Input& in)
   auto edge = [&](bool Input::*f) { return in.*f && !(mPrev.*f); };
   // Start opens menus elsewhere; here, like Esc, it backs out.
   const bool cancel = edge(&Input::back) || edge(&Input::pause);
-  const bool ok = !cancel && (edge(&Input::confirm) || edge(&Input::jump)) && mModeTicks > 10;
+  const bool ok = !cancel && (edge(&Input::confirm) || edge(&Input::jump));
   const int dir = edge(&Input::up) ? -1 : (edge(&Input::down) ? 1 : 0);
   const int side = edge(&Input::left) ? -1 : (edge(&Input::right) ? 1 : 0);
   if (dir != 0 || side != 0)
@@ -405,6 +405,14 @@ void Game::renderSelect()
   if (mOptions.touch)
     r.drawText("TAP PREV / NEXT to choose   TAP the middle runner to play   BACK to leave", cx, 698,
       {16.0f, rgb(210, 210, 228), kInk}, Align::Center);
+  else if (campaign())
+  {
+    const char* help = mSelectFocus == SelectFocus::Difficulty ? "LEFT/RIGHT change difficulty   DOWN return to runners"
+      : mSelectFocus == SelectFocus::Action ? "ENTER / A open editor   UP return to runners"
+      : mCursor >= characterCount() ? "LEFT/RIGHT choose   ENTER / A create a runner   ESC / B back"
+      : "LEFT/RIGHT choose   ENTER / A play   UP difficulty   DOWN edit   ESC / B back";
+    r.drawText(help, cx, 686, {17.0f, rgb(210, 210, 228), kInk}, Align::Center);
+  }
 
   if (campaign())
   {

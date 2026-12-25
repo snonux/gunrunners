@@ -645,7 +645,7 @@ struct WindowedRun
     , audio(openAudio(options))
     , game(windowOptions(options), renderer, audio.get())
   {
-    SDL_ShowCursor(startFullscreen ? SDL_DISABLE : SDL_ENABLE);
+    updateCursor();
     game.showFullscreen(startFullscreen);
     if (o.touch)
       touch = std::make_unique<TouchControls>(renderer, true);
@@ -683,10 +683,19 @@ struct WindowedRun
   void applyFullscreen(bool on)
   {
     SDL_SetWindowFullscreen(window, on ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0);
-    SDL_ShowCursor(on ? SDL_DISABLE : SDL_ENABLE);
   }
   bool isFullscreen() const { return (SDL_GetWindowFlags(window) & SDL_WINDOW_FULLSCREEN_DESKTOP) != 0; }
 #endif
+  void updateCursor()
+  {
+    const bool show = !game.inLevel() || !isFullscreen();
+    if (show != cursorVisible)
+    {
+      SDL_ShowCursor(show ? SDL_ENABLE : SDL_DISABLE);
+      cursorVisible = show;
+    }
+  }
+
   void toggleFullscreen()
   {
     const bool on = !isFullscreen();
@@ -735,6 +744,7 @@ struct WindowedRun
   double accumulator = 0.0;
   long frames = 0;
   bool running = true;
+  bool cursorVisible = SDL_ShowCursor(SDL_QUERY) == SDL_ENABLE;
 };
 
 void WindowedRun::handleEvent(const SDL_Event& ev)
@@ -749,6 +759,8 @@ void WindowedRun::handleEvent(const SDL_Event& ev)
     answerReset(resetActionOf(ev, renderer.backend()));
     return;
   }
+  if (ev.type == SDL_MOUSEBUTTONDOWN)
+    game.menuClick(ev.button);
   if (touch)
   {
     // Use the navigation from the last frame drawn, including a menu that
@@ -880,6 +892,7 @@ bool WindowedRun::frame()
     prepareTouch();
   runDueTicks();
 
+  updateCursor();
   game.render();
   if (touch)
     touch->draw(renderer);

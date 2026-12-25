@@ -239,9 +239,9 @@ game.
 
 ## Controls
 
-Play with the keyboard or a gamepad (both work at the same time). These are
-the defaults; SETTINGS > CONTROLS on the title screen or in the pause menu
-changes them (see below):
+Play with the keyboard or a gamepad (both work at the same time). In menus,
+left-click a choice or right-click to go back. Change the defaults below
+in SETTINGS > CONTROLS from the title screen or the pause menu.
 
 | Keyboard | Gamepad | Action |
 |----------|---------|--------|

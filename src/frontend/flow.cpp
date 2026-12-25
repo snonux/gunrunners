@@ -146,9 +146,9 @@ void Game::goTitle()
 }
 
 #ifdef __EMSCRIPTEN__
-constexpr const char* kTitleHint = "UP/DOWN choose   ENTER / A select";
+constexpr const char* kTitleHint = "UP/DOWN choose   ENTER / A or click to select";
 #else
-constexpr const char* kTitleHint = "UP/DOWN choose   ENTER / A select   ESC quit";
+constexpr const char* kTitleHint = "UP/DOWN choose   ENTER / A or click to select   ESC quit";
 #endif
 
 std::vector<std::string> Game::titleItems() const
@@ -227,7 +227,7 @@ void Game::tickTitle(const Input& raw)
     return;
   }
 #endif
-  if (!(edge(&Input::confirm) || edge(&Input::jump)) || mModeTicks < 20)
+  if (!edge(&Input::confirm) && !edge(&Input::jump))
     return;
   sound(Sfx::MenuSelect);
   const std::string& item = items[std::size_t(mTitleCursor)];
@@ -364,7 +364,7 @@ void Game::tickCloud(const Input& in)
     mCloudCursor = (mCloudCursor + (edge(&Input::up) ? kItems - 1 : 1)) % kItems;
     sound(Sfx::MenuMove);
   }
-  if (!(edge(&Input::confirm) || edge(&Input::jump)) || mModeTicks < 15)
+  if (!edge(&Input::confirm) && !edge(&Input::jump))
     return;
   sound(Sfx::MenuSelect);
   if (mCloudCursor == 2)
@@ -1083,7 +1083,7 @@ void Game::tickList(const Input& in)
     mListCursor = (mListCursor + (edge(&Input::up) ? n - 1 : 1)) % n;
     sound(Sfx::MenuMove);
   }
-  if (!(edge(&Input::confirm) || edge(&Input::jump)) || mModeTicks < 15)
+  if (!edge(&Input::confirm) && !edge(&Input::jump))
     return;
   sound(Sfx::MenuSelect);
   pickListItem(mListItems[std::size_t(mListCursor)].first);
