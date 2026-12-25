@@ -1,1 +1,3 @@
-New 2.5D graphics in every level: blocks become boxes with depth, platforms get decks, with soft shadows and haze. Gameplay is unchanged. It is on by default; switch it any time with F3, the 2.5D GRAPHICS item on the title screen, or PLAY OPTIONS.
+Menus respond to quick taps and mouse clicks. The game asks before replacing a manual save. Hold a spot on the touch screen to keep firing. Tips and subtitles fit around the touch controls.
+
+Holding A to pick a runner no longer starts the level with a jump. Fixed the training label, graphics toggle and accidental exits from pressing Pause. Quitting is faster when a cloud connection stalls.
