@@ -94,6 +94,32 @@ int main()
     TouchControls touch(renderer, true);
     run(g, 30);
 
+    // A one-run graphics override lasts until the player changes it.
+    for (int depth : {0, 1})
+    {
+      GameOptions options = o;
+      options.saveDir = saves + "/depth" + std::to_string(depth);
+      options.depth = depth;
+      options.skipMenu = true;
+      Profile profile;
+      profile.controls["opt.depth"] = {1 - depth};
+      profile.save(options.saveDir);
+      Game level(options, renderer, nullptr);
+      run(level, 20);
+      check(level.depthOn() == bool(depth) && level.world()->playOptions().depth == bool(depth),
+        "graphics: the launch override wins at startup");
+      run(level, 2, pressed(&Input::pause));
+      run(level, 2);
+      tap(level, 1180, 340); // NEXT
+      tap(level, 640, 221); // SETTINGS
+      tap(level, 640, 439); // PLAY OPTIONS
+      tap(level, 1180, 340); // NEXT
+      tap(level, 640, 230); // 2.5D GRAPHICS
+      check(level.depthOn() != bool(depth) && level.world()->playOptions().depth != bool(depth) &&
+          Profile::load(options.saveDir).controls["opt.depth"] == std::vector<int>{1 - depth},
+        "graphics: Play Options switches the actual level and saves the displayed choice");
+    }
+
     // Large title rows have pages; the disabled first-page PREV does nothing.
     fingerTap(g, touch, 100, 380);
     fingerTap(g, touch, 1180, 380); // NEXT

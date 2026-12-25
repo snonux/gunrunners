@@ -338,6 +338,8 @@ bool Game::assistOn(const char* key) const
   // Subtitles, the guide arrow, the hints and 2.5D graphics are on until
   // switched off; everything else starts off.
   const std::string k = key;
+  if (k == "opt.depth" && mOptions.depth >= 0)
+    return mOptions.depth != 0;
   return playOption(key, k == "opt.subtitles" || k == "assist.guide" || k == "assist.hints" || k == "opt.depth");
 }
 
@@ -372,7 +374,7 @@ World::PlayOptions Game::playOptions() const
   o.swapOnDeath = playOption("opt.swapdeath");
   o.guide = assistOn("assist.guide");
   o.hints = assistOn("assist.hints");
-  o.depth = mOptions.depth >= 0 ? mOptions.depth != 0 : assistOn("opt.depth");
+  o.depth = assistOn("opt.depth");
   return o;
 }
 
@@ -393,6 +395,8 @@ void Game::tickAssists(bool ok, bool cancel, int dir)
     return;
   sound(Sfx::MenuSelect);
   const char* key = rows[std::size_t(mAssistCursor)]->key;
+  if (std::string(key) == "opt.depth")
+    return toggleDepth();
   if (std::string(key) == "opt.voices")
   {
     // NORMAL, LOUD, OFF, QUIET, NORMAL...
