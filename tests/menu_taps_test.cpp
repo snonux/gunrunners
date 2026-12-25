@@ -568,6 +568,20 @@ int main()
       check(!vehicle.world()->riding(), "double-tap: the runner actually gets out of the tank");
       check(vehicle.vehicleOnScreen(bounds) < 0, "double-tap: leaving removes the vehicle's target");
     }
+
+    // Esc sends pause and back together. The bindable pause shortcut
+    // by itself should never quit from either entry screen.
+    for (bool campaign : {true, false})
+    {
+      GameOptions options = o;
+      if (!campaign)
+        options.levelPath = std::string(GR_DATA_DIR) + "/levels/level1.txt";
+      Game title(options, renderer, nullptr);
+      run(title, 30);
+      check(title.tick(pressed(&Input::pause)), "title: Pause alone does not quit");
+      title.tick({});
+      check(!title.tick(pressed(&Input::pause) | pressed(&Input::back)), "title: Escape still quits");
+    }
   }
   std::filesystem::remove_all(saves);
   SDL_DestroyRenderer(sdl);
