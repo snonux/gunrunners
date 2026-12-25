@@ -303,9 +303,9 @@ always answer the arrows, Enter, Esc, the d-pad, A, B and Start, Esc and
 Start always pause, and the left stick always walks.
 
 **Assists and play options.** ASSISTS and PLAY OPTIONS in SETTINGS
-switch these on or off (all off to start with, except GUIDE ARROW, VOICE
-SUBTITLES and 2.5D GRAPHICS). None of them is a cheat: records and bonus stars still count.
-ASSISTS has JUMP HELP, HALF DAMAGE, GAME SPEED 75%, GUIDE ARROW and SWAP
+switch these on or off. GUIDE ARROW, HINTS, RUNNER VOICES, VOICE SUBTITLES
+and 2.5D GRAPHICS start enabled. Records and bonus stars still count.
+ASSISTS has JUMP HELP, HALF DAMAGE, GAME SPEED 75%, GUIDE ARROW, HINTS and SWAP
 RUNNER ON DEATH; PLAY OPTIONS has HOLD TO FIRE, DOWN + JUMP LEAVES A RIDE,
 REDUCED EFFECTS, RUNNER VOICES, VOICE SUBTITLES and 2.5D GRAPHICS.
 
@@ -314,6 +314,7 @@ REDUCED EFFECTS, RUNNER VOICES, VOICE SUBTITLES and 2.5D GRAPHICS.
 | HOLD TO FIRE | holding fire keeps shooting, five shots a second (rapid fire is still faster) |
 | DOWN + JUMP LEAVES A RIDE | down + jump climbs out of a vehicle as well as Use (off: only Use does, so a jump while steering down never throws you out) |
 | JUMP HELP | a jump pressed just before landing still happens, and there is a little more time to jump off a ledge |
+| HINTS | show tips about the level and point toward the exit after a minute without progress |
 | HALF DAMAGE | hits take half the hearts |
 | GAME SPEED 75% | everything runs slower, except in levels that keep time with the music |
 | GUIDE ARROW | a blinking arrow at the edge of the screen points the way to the nearest thing still missing for 100% (a gem, a G-U-N letter, a crate of merchandise or a weapon you don't have yet, a gem cache, a bot), along a route the runner you play can really take (their own jump height and arc, ladders, pipes, crawlspaces; in the air it shows which way to steer); once everything is done it points to the exit. When that thing is already on the screen the arrow stays away, unless nothing has been taken for 10 seconds; then a small arrow over it shows it too. Gold for items, red for bots, green for the exit; pointing down while you walk means crawl, and next to a crate or bot it turns to face it (down: crouch and shoot). Not in bonus levels |

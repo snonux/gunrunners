@@ -364,6 +364,7 @@ void Game::toggleDepth()
 World::PlayOptions Game::playOptions() const
 {
   World::PlayOptions o;
+  o.touch = mOptions.touch;
   o.airAim = !mOptions.autoplay;
   o.holdFire = playOption("opt.holdfire");
   o.downJumpLeaves = playOption("opt.downjump");

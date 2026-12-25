@@ -1859,6 +1859,7 @@ public:
     bool swapOnDeath = false;    // a runner who dies is out for the level; all down starts it over
     bool guide = false;          // the guide arrow: the way to every item and bot left, then the exit
     bool hints = false;          // tips on how to get on, and the way to the exit when stuck (world_hints.cpp)
+    bool touch = false;          // leave space for the row of buttons beside upper tips
     bool depth = false;          // 2.5D DEPTH: blocks drawn as boxes, shadows, haze (world_depth.cpp); looks only
   };
   void setPlayOptions(const PlayOptions& o)

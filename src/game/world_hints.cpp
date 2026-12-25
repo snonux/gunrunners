@@ -20,11 +20,10 @@
 
 #include "game/world.hpp"
 
-#include "render/renderer.hpp"
+#include "render/text_wrap.hpp"
 
 #include <algorithm>
 #include <cmath>
-#include <vector>
 
 namespace gr
 {
@@ -194,37 +193,19 @@ void World::drawHints(Renderer& r, int frame) const
   // hangs under the HUD (and under the launch pad countdown).
   const TextStyle style{22.0f, rgb(255, 236, 120), kHudInk, true};
   constexpr float kMaxW = 480.0f, kBottom = 586.0f, kTop = 84.0f;
-  std::vector<std::string> lines;
-  std::string line, word;
-  auto fits = [&](const std::string& s) { return float(r.text(s, style).w()) <= kMaxW; };
-  for (std::size_t i = 0; i <= mHintText.size(); ++i)
-  {
-    if (i < mHintText.size() && mHintText[i] != ' ')
-    {
-      word += mHintText[i];
-      continue;
-    }
-    if (word.empty())
-      continue;
-    const std::string longer = line.empty() ? word : line + " " + word;
-    if (!line.empty() && !fits(longer))
-    {
-      lines.push_back(line);
-      line = word;
-    }
-    else
-      line = longer;
-    word.clear();
-  }
-  if (!line.empty())
-    lines.push_back(line);
+  // At their largest the stick ends at x=360 and classic Fire begins
+  // at x=848. Keep the lower tip and subtitles between the two.
+  const bool lowerTouch = !mHintTop && mPlay.touch;
+  const auto lines = wrapText(r, mHintText, style, lowerTouch ? 376.0f : kMaxW);
   float textW = 0.0f;
   for (const auto& l : lines)
     textW = std::max(textW, float(r.text(l, style).w()));
   const float lineH = 30.0f;
   const float w = textW + 96.0f, h = lineH * float(lines.size()) + 14.0f;
   const float top = onLaunchPad() ? kTop + 60.0f : kTop;
-  const float x = float(kScreenW) * 0.5f - w * 0.5f, y = mHintTop ? top : kBottom - h;
+  // The large touch pad's top row reaches left to x=718 at 16:9.
+  const float center = mPlay.touch ? (mHintTop ? 350.0f : 604.0f) : float(kScreenW) / 2.0f;
+  const float x = center - w * 0.5f, y = mHintTop ? top : kBottom - h;
   const float pulse = 0.75f + 0.25f * std::sin(float(frame) * 0.12f);
   r.fillRect(x, y, w, h, rgba(10, 8, 20, 200));
   r.fillRect(x, y, 8.0f, h, withAlpha(rgb(255, 214, 64), int(255 * pulse)));

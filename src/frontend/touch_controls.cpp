@@ -1141,10 +1141,10 @@ void TouchControls::drawAt(Renderer& renderer, float sx, float sy) const
     if (!mThumbsUsed)
     {
       const TextStyle hint{22.0f, rgb(255, 255, 255), rgb(16, 12, 26), true};
-      const Circle home = stickHome();
-      renderer.drawText("MOVE  -  UP JUMPS", sx + home.x, sy + home.y - home.r - 44.0f, hint, Align::Center, 0.75f);
-      renderer.drawText("TAP: SHOOT THERE", sx + std::min(mx - 60.0f, float(kScreenW) - 180.0f),
-        sy + my - spec.r * mScale - 74.0f, hint, Align::Center, 0.75f);
+      // Keep the first instructions below the controls, clear of the runner.
+      const float y = sy + mBottom - 42.0f;
+      renderer.drawText("MOVE  -  UP JUMPS", sx + mLeft + 172.0f, y, hint, Align::Center, 0.85f);
+      renderer.drawText("TAP OR HOLD TO FIRE", sx + mRight - 174.0f, y, hint, Align::Center, 0.85f);
     }
   }
 

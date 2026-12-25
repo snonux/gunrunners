@@ -2,6 +2,7 @@
 
 #include "data/campaign.hpp"
 #include "data/hard_mode.hpp"
+#include "render/text_wrap.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -761,11 +762,17 @@ void Game::renderSubtitle()
     return;
   const std::string text = mVoice.speaker() + ": " + mVoice.subtitle();
   const TextStyle style{22.0f, rgb(255, 255, 255), kInk, true};
-  // A dark band behind the line keeps it readable over signs and sky.
-  const Texture& tex = mRenderer.text(text, style);
-  mRenderer.fillRect(640.0f - float(tex.w()) / 2.0f - 14.0f, 594.0f, float(tex.w()) + 28.0f, float(tex.h()) + 12.0f,
-    rgba(0, 0, 0, 150));
-  mRenderer.drawText(text, 640, 600, style, Align::Center);
+  // Fit between the stick and Fire, just below the lower tip.
+  const bool pad = mOptions.touch && mMode == Mode::Play;
+  const float center = pad ? 604.0f : 640.0f;
+  const auto lines = wrapText(mRenderer, text, style, pad ? 444.0f : 1240.0f);
+  float width = 0.0f;
+  for (const auto& line : lines)
+    width = std::max(width, float(mRenderer.text(line, style).w()));
+  constexpr float lineH = 30.0f;
+  mRenderer.fillRect(center - width * 0.5f - 14, 594, width + 28, lineH * float(lines.size()) + 12, rgba(0, 0, 0, 150));
+  for (std::size_t i = 0; i < lines.size(); ++i)
+    mRenderer.drawText(lines[i], center, 600 + lineH * float(i), style, Align::Center);
 }
 
 void Game::renderBonus()
