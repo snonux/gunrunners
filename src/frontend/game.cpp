@@ -241,7 +241,6 @@ void Game::startLevel()
   mSubTick = 0;
   mLatched = PlayerInput{};
   mRun.reset();
-  mPrevLogicInput = Input{};
   setMode(Mode::Play);
   // A level (re)starts, campaign or arcade: the preloads it does not ask
   // for again in playLevelMusic (a skipped scene's tracks, another level's
@@ -266,6 +265,12 @@ bool Game::tick(const Input& input)
     mAudio->pollMusic();
   Input in = raw;
   auto edge = [&](bool Input::*f) { return in.*f && !(mPrev.*f); };
+
+  // Carry actual button states across a menu, briefing or load. A held
+  // gamepad A confirmed the choice, while a fresh press should jump even
+  // on the first tick back in play.
+  if (!inLevel() || edge(&Input::quickLoad))
+    mPrevLogicInput = raw;
 
   if (mMenu != Menu::None)
   {

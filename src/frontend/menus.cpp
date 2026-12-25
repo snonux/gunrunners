@@ -382,11 +382,9 @@ void Game::closeMenu()
   // The music kept going under the menu; put it back on the level's beat.
   if (mMode == Mode::Play && mWorld)
     playLevelMusic();
-  // Buttons still held from the menu must not fire or jump in the game.
+  // Discard any queued action from before the menu opened.
   mLatched = PlayerInput{};
   mRun.reset();
-  mPrevLogicInput = mPrev;
-  mPrevLogicInput.jump = mPrevLogicInput.fire = true;
 }
 
 void Game::switchRunner(int index)

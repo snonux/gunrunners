@@ -123,6 +123,26 @@ int main()
     run(g, 20);
     check(!g.worldSelect(), "world select: BACK goes to the title screen");
 
+    // Gamepad A both confirms a choice and jumps. The menu press must
+    // finish before it counts as a new jump in the level.
+    {
+      Game pad(o, renderer, nullptr);
+      run(pad, 30);
+      tap(pad, 640, titleItem(0));
+      run(pad, 24);
+      Input a;
+      a.confirm = a.jump = true;
+      run(pad, 9, a);
+      check(pad.inLevel() && pad.world()->player().state == PlayerState::OnGround,
+        "gamepad: holding A on the runner card does not jump into the level");
+      run(pad, 2);
+      pad.pauseLevel();
+      run(pad, 1, pressed(&Input::confirm));
+      run(pad, 4, pressed(&Input::jump));
+      check(pad.inLevel() && pad.world()->player().state == PlayerState::Jumping,
+        "gamepad: a fresh jump right after resuming works");
+    }
+
     // SETTINGS, then CONTROLS: one tap picks a cell, a second listens, any
     // tap gives up.
     tap(g, 640.0f, titleItem(5));

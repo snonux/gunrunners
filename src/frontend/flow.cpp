@@ -860,7 +860,6 @@ void Game::startBonusWorld()
   mSubTick = 0;
   mLatched = PlayerInput{};
   mRun.reset();
-  mPrevLogicInput = Input{};
   setMode(Mode::Play);
   playLevelMusic();
   beginVoices();
