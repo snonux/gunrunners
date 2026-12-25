@@ -297,9 +297,16 @@ void Game::renderSelect()
   if (campaign())
   {
     char buf[128];
-    std::snprintf(buf, sizeof(buf), "CHOOSE YOUR RUNNER FOR LEVEL %d  -  %s", mPendingLevel,
-      campaignLevel(mPendingLevel).title);
-    r.drawText(buf, cx, 138, {22.0f, t.accentB, kInk, true}, Align::Center);
+    if (mPendingLevel == 0)
+      std::snprintf(buf, sizeof(buf), "CHOOSE YOUR RUNNER FOR TRAINING");
+    else
+      std::snprintf(buf, sizeof(buf), "CHOOSE YOUR RUNNER FOR LEVEL %d  -  %s", mPendingLevel,
+        campaignLevel(mPendingLevel).title);
+    // Keep even the longest level title clear of the difficulty button.
+    TextStyle style{22.0f, t.accentB, kInk, true};
+    while (style.size > 16.0f && r.text(buf, style).w() > 750)
+      style.size -= 1.0f;
+    r.drawText(buf, cx, 138, style, Align::Center);
   }
   else
   {

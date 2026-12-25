@@ -317,7 +317,9 @@ void Game::renderTitle()
     r.drawText("GUNRUNNERS", cx + 7, 40 + bounce + 7, {120.0f, withAlpha(t.platform, 200), 0, true}, Align::Center);
     r.drawText("GUNRUNNERS", cx, 40 + bounce, {120.0f, t.accentA, kInk, true}, Align::Center);
   }
-  r.drawText("42 LEVELS  -  42 PROTOTYPES  -  ONE SHOW", cx, 186, {22.0f, t.hudText, kInk}, Align::Center);
+  char buf[160];
+  std::snprintf(buf, sizeof(buf), "%d LEVELS  -  %d PROTOTYPES  -  ONE SHOW", kAllLevels, kProtoCount);
+  r.drawText(buf, cx, 186, {22.0f, t.hudText, kInk}, Align::Center);
 
   const auto items = titleItems();
   // Touch uses pages so unlocked items never squeeze the rows.
@@ -343,7 +345,6 @@ void Game::renderTitle()
     r.drawText(items[i], cx, y, {28.0f, sel ? t.accentA : t.hudText, kInk, sel}, Align::Center);
   }
 
-  char buf[160];
   std::snprintf(buf, sizeof(buf), "ARSENAL %d/%d     BONUS STARS %d/42     DUCKS %d/42     CAMERAS %d/20",
     int(mProfile.protos.size()), kProtoCount, int(mProfile.stars.size()), int(mProfile.ducks.size()),
     int(mProfile.cameras.size()));
