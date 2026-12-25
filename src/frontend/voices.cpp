@@ -44,13 +44,6 @@ int estimateTicks(const std::string& text)
   return kTicksPerSecond / 2 + words * kTicksPerSecond / 3;
 }
 
-std::string upper(std::string s)
-{
-  for (auto& c : s)
-    c = char(std::toupper(static_cast<unsigned char>(c)));
-  return s;
-}
-
 } // namespace
 
 // --- The bank ----------------------------------------------------------------
