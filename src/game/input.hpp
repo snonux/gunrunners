@@ -27,6 +27,7 @@ struct Input
   bool confirm = false;
   bool pause = false; // Esc / P, gamepad Start: open or close the pause menu
   bool back = false;  // Esc / Backspace, gamepad B: leave a menu
+  bool escape = false; // Esc or system Back only: quit from an entry screen
   bool swap = false;  // C, gamepad Y: switch to the next runner mid-level
   bool quickSave = false; // F5: save to the quick save slot
   bool quickLoad = false; // F9: load the quick save
@@ -62,6 +63,7 @@ struct Input
     r.confirm = confirm || o.confirm;
     r.pause = pause || o.pause;
     r.back = back || o.back;
+    r.escape = escape || o.escape;
     r.swap = swap || o.swap;
     r.quickSave = quickSave || o.quickSave;
     r.quickLoad = quickLoad || o.quickLoad;

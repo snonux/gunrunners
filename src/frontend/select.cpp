@@ -130,7 +130,7 @@ bool Game::tickSelect(Input& in, const Input& raw)
     else if (edge(&Input::back) || edge(&Input::pause))
       goTitle();
   }
-  else if (edge(&Input::pause) && in.back && !in.confirm)
+  else if (edge(&Input::escape) && !in.confirm)
   {
     return false; // Esc on the title screen quits
   }

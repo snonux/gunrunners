@@ -115,6 +115,7 @@ bool parsePresses(const std::string& spec, std::vector<CliOptions::Press>& out)
       else if (b == "confirm") in.confirm = true;
       else if (b == "pause") in.pause = true;
       else if (b == "back") in.back = true;
+      else if (b == "escape") in.escape = in.pause = in.back = true;
       else if (b == "swap") in.swap = true;
       else if (b == "quicksave") in.quickSave = true;
       else if (b == "quickload") in.quickLoad = true;
@@ -186,7 +187,7 @@ void printUsage()
     "  --s3-secret-key KEY  S3 secret key (or AWS_SECRET_ACCESS_KEY)\n"
     "  --press LIST         headless: scripted presses, e.g. 300:pause,320:down,\n"
     "                       400-460:right+jump (a range holds them)\n"
-    "                       (left right up down jump fire confirm pause back swap\n"
+    "                       (left right up down jump fire confirm pause back escape swap\n"
     "                       quicksave quickload use; touch: aimleft aimright upjump;\n"
     "                       the right stick: stickDEG, e.g. stick45 up and right)\n"
     "  --tap LIST           headless: taps on the 1280x720 screen, e.g. 120:640x300\n"

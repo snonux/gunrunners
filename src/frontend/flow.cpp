@@ -221,9 +221,8 @@ void Game::tickTitle(const Input& raw)
   }
   mTitleCursor = std::clamp(mTitleCursor, 0, n - 1);
 #ifndef __EMSCRIPTEN__
-  // Escape and Android Back send both flags. A pause binding alone must
-  // never quit the game, and Start is also a confirm button.
-  if (edge(&Input::pause) && in.back && !in.confirm)
+  // Backspace or B can be bound to Pause while still acting as Back.
+  if (edge(&Input::escape) && !in.confirm)
   {
     mQuit = true;
     return;

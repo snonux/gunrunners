@@ -123,14 +123,15 @@ Input Controls::read(bool menus, bool text) const
 
 Input Controls::readKeys(const Uint8* k, bool menus, bool text) const
 {
+  Input in;
+  in.escape = k[SDL_SCANCODE_ESCAPE] || k[SDL_SCANCODE_AC_BACK];
   if (text)
   {
-    Input in;
     in.left = k[SDL_SCANCODE_LEFT];
     in.right = k[SDL_SCANCODE_RIGHT];
     in.up = k[SDL_SCANCODE_UP];
     in.down = k[SDL_SCANCODE_DOWN];
-    in.back = k[SDL_SCANCODE_ESCAPE] || k[SDL_SCANCODE_AC_BACK];
+    in.back = in.escape;
     in.pause = in.back; // still held once the name is done: not a new press
     return in;
   }
@@ -140,7 +141,6 @@ Input Controls::readKeys(const Uint8* k, bool menus, bool text) const
         return true;
     return false;
   };
-  Input in;
   in.left = act(Act::Left);
   in.right = act(Act::Right);
   in.up = act(Act::Up);
@@ -157,8 +157,8 @@ Input Controls::readKeys(const Uint8* k, bool menus, bool text) const
   in.nextWeapon = act(Act::NextWeapon);
   // Fixed keys on top of the bindings: Esc always pauses or backs out, and
   // menus always answer the arrows and Enter. AC_BACK is Android's back key.
-  in.pause = act(Act::Pause) || k[SDL_SCANCODE_ESCAPE] || k[SDL_SCANCODE_AC_BACK];
-  in.back = k[SDL_SCANCODE_ESCAPE] || k[SDL_SCANCODE_BACKSPACE] || k[SDL_SCANCODE_AC_BACK];
+  in.pause = act(Act::Pause) || in.escape;
+  in.back = in.escape || k[SDL_SCANCODE_BACKSPACE];
   // Alt+Enter toggles fullscreen, so it must not also pick a menu item.
   in.confirm = (k[SDL_SCANCODE_RETURN] || k[SDL_SCANCODE_KP_ENTER]) && !(SDL_GetModState() & KMOD_ALT);
   if (menus)
@@ -209,7 +209,7 @@ Input Controls::readPad(SDL_GameController* pad, bool menus) const
   in.confirm = button(SDL_CONTROLLER_BUTTON_START) || button(SDL_CONTROLLER_BUTTON_A);
   in.back = button(SDL_CONTROLLER_BUTTON_B);
   if (kBackIsBackKey && button(SDL_CONTROLLER_BUTTON_BACK))
-    in.pause = in.back = true;
+    in.pause = in.back = in.escape = true;
   // The right stick aims at any angle and shoots while pushed (twin-stick):
   // plain guns fire along it, the rest the nearest way they can shoot.
   const float ax = float(SDL_GameControllerGetAxis(pad, SDL_CONTROLLER_AXIS_RIGHTX));

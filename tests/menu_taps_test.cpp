@@ -4,6 +4,7 @@
 // and the map. Positions are the 1280x720 picture's, as the screens draw
 // themselves for a fresh profile.
 
+#include "frontend/controls.hpp"
 #include "frontend/game.hpp"
 #include "frontend/touch_controls.hpp"
 
@@ -601,8 +602,19 @@ int main()
       check(vehicle.vehicleOnScreen(bounds) < 0, "double-tap: leaving removes the vehicle's target");
     }
 
-    // Esc sends pause and back together. The bindable pause shortcut
-    // by itself should never quit from either entry screen.
+    // A custom Pause binding can also mean Back. Only Escape or system
+    // Back should quit from either entry screen.
+    Controls keyboard;
+    Bindings bindings = Bindings::defaults();
+    bindings.bindKey(Act::Pause, 0, SDL_SCANCODE_BACKSPACE);
+    keyboard.setBindings(bindings);
+    auto key = [&](SDL_Scancode code) {
+      Uint8 keys[SDL_NUM_SCANCODES] = {};
+      keys[code] = 1;
+      return keyboard.readKeys(keys, true);
+    };
+    const Input rebound = key(SDL_SCANCODE_BACKSPACE);
+    check(rebound.pause && rebound.back && !rebound.escape, "title: Backspace can pause without becoming Escape");
     for (bool campaign : {true, false})
     {
       GameOptions options = o;
@@ -612,7 +624,12 @@ int main()
       run(title, 30);
       check(title.tick(pressed(&Input::pause)), "title: Pause alone does not quit");
       title.tick({});
-      check(!title.tick(pressed(&Input::pause) | pressed(&Input::back)), "title: Escape still quits");
+      check(title.tick(rebound), "title: a remapped Pause and Back does not quit");
+      title.tick({});
+      check(!title.tick(key(SDL_SCANCODE_ESCAPE)), "title: Escape still quits");
+      Game phone(options, renderer, nullptr);
+      run(phone, 30);
+      check(!phone.tick(key(SDL_SCANCODE_AC_BACK)), "title: system Back still quits");
     }
   }
   std::filesystem::remove_all(saves);

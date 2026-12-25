@@ -121,6 +121,7 @@ void pad()
   Controls c;
   Bindings b = Bindings::defaults();
   b.bindPad(Act::Jump, SDL_CONTROLLER_BUTTON_LEFTSHOULDER);
+  b.bindPad(Act::Pause, SDL_CONTROLLER_BUTTON_B);
   c.setBindings(b);
   SDL_VirtualJoystickDesc desc{};
   desc.version = SDL_VIRTUAL_JOYSTICK_DESC_VERSION;
@@ -144,6 +145,16 @@ void pad()
   pump();
   check(!c.read().jump, "pad: A no longer jumps");
   SDL_JoystickSetVirtualButton(joy, SDL_CONTROLLER_BUTTON_A, 0);
+  SDL_JoystickSetVirtualButton(joy, SDL_CONTROLLER_BUTTON_B, 1);
+  pump();
+  const Input rebound = c.read(true);
+  check(rebound.pause && rebound.back && !rebound.escape, "pad: B bound to Pause never becomes Escape");
+  SDL_JoystickSetVirtualButton(joy, SDL_CONTROLLER_BUTTON_B, 0);
+  SDL_JoystickSetVirtualButton(joy, SDL_CONTROLLER_BUTTON_START, 1);
+  pump();
+  const Input start = c.read(true);
+  check(start.pause && start.confirm && !start.escape, "pad: Start still confirms and pauses");
+  SDL_JoystickSetVirtualButton(joy, SDL_CONTROLLER_BUTTON_START, 0);
   SDL_JoystickSetVirtualButton(joy, SDL_CONTROLLER_BUTTON_BACK, 1);
   pump();
   check(c.read().map, "pad: Back opens the map by default");
