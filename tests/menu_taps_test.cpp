@@ -377,6 +377,49 @@ int main()
       check(g.world()->characterIndex() != beforeRandom, "...as another runner");
     }
 
+    // Follow a held finger through the real input latch and the blaster.
+    // The muzzle recoils for one logic frame per shot.
+    {
+      GameOptions aimOptions = o;
+      aimOptions.skipMenu = true;
+      aimOptions.saveDir = saves + "/aim";
+      Game aim(aimOptions, renderer, nullptr);
+      run(aim, 20);
+      TouchControls controls(renderer, true);
+      controls.configure(TouchControls::Layout::Play, 1);
+      float x = 0, y = 0;
+      check(aim.runnerOnScreen(x, y), "aim: runner is visible");
+      controls.setRunner(x, y, true);
+      auto shots = [&](int frames) {
+        int count = 0;
+        for (int i = 0; i < frames; ++i)
+        {
+          for (int tick = 0; tick < kTicksPerLogicFrame; ++tick)
+            aim.tick(controls.read());
+          if (aim.world()->player().recoil)
+            ++count;
+        }
+        return count;
+      };
+      controls.touch(1, 900, 260, 1000);
+      controls.advance(1100);
+      check(shots(10) == 4, "aim: holding a spot repeats the blaster without HOLD TO FIRE");
+      controls.release(1);
+      check(shots(4) == 0, "aim: lifting stops automatic fire");
+      controls.touch(2, 900, 260, 2000);
+      controls.release(2);
+      check(shots(5) == 1, "aim: a short tap still fires only once");
+      controls.touch(3, 1160, 580, 3000); // the thumb scheme's fire mark
+      controls.advance(3100);
+      check(shots(7) == 3, "aim: holding the fire mark repeats straight ahead");
+      controls.release(3);
+      shots(1);
+      controls.setThumbs(false);
+      controls.touch(4, 988, 628, 4000); // classic Fire
+      check(shots(7) == 1, "aim: classic Fire still respects HOLD TO FIRE being off");
+      controls.release(4);
+    }
+
     // Double-tap the actual tank drawn by a real Game, using the same target
     // bounds and Input path as syncTouch and the windowed loop.
     const std::string vehicleFile = saves + "/vehicle.txt";

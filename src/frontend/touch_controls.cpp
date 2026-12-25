@@ -542,7 +542,7 @@ void TouchControls::aimFollow(float x, float y)
 Input TouchControls::aimed() const
 {
   Input in;
-  in.fire = true;
+  in.fire = in.aimFire = true;
   // The shot snapped to up, crouched or a side (for the guns that only
   // shoot so); with an exact aim, worked out afresh from where the runner is.
   const int aim = mExact ? aimAt(mAimPtX, mAimPtY) : mAim;

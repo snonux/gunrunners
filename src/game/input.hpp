@@ -43,8 +43,8 @@ struct Input
   bool upJump = false;
   // Free aim (the right stick, a touch). Guns that only shoot up, ahead or
   // low get the aim snapped instead: up, or crouched (aimUp, aimDown, with
-  // aimLeft and aimRight); the game picks which. aimFire: the right stick
-  // is pushed, so the shots keep coming while it is held.
+  // aimLeft and aimRight); the game picks which. A held aiming finger
+  // or right stick keeps firing.
   Aim aim;
   bool aimUp = false;
   bool aimDown = false;
@@ -118,7 +118,7 @@ struct PlayerInput
   Button fire;
   Button use; // get in or out of a vehicle
   Aim aim;           // free aim (see Aim), in cells
-  bool aimHold = false; // the right stick is held: fire keeps shooting
+  bool aimHold = false; // a touch or the right stick keeps firing
 };
 
 } // namespace gr

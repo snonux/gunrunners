@@ -478,7 +478,7 @@ void Game::tickPlay(const Input& raw)
   }
   else if (!mLatched.fire.triggered || in.fire)
     mLatched.aim = Aim{};
-  mLatched.aimHold = freeAim && in.aimFire;
+  mLatched.aimHold = in.aimFire && mWorld->aimsFreely();
   if (in.use && !mPrevLogicInput.use)
     mLatched.use.triggered = true;
   if (in.jump && !mPrevLogicInput.jump)
