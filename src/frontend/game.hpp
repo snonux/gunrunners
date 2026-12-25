@@ -531,6 +531,7 @@ private:
   int mEditorReturn = 0; // runner select's card when the editor opened
   int mMenuCursor = 0;
   int mSlotCursor = 0;
+  int mPendingSaveSlot = -1; // a second selection of this slot confirms the save
   int mRunnerCursor = 0;
   int mCheatCursor = 0;
   bool mCheatsUnlocked = false; // the code was entered on the pause menu

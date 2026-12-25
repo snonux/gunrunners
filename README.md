@@ -266,6 +266,10 @@ changes them (see below):
 | F3 | | 2.5D graphics on or off |
 | F11 / Alt+Enter | | fullscreen on or off |
 
+**Saving.** In SAVE GAME, select an occupied slot twice to replace it.
+On touch screens, tap twice even for an empty slot. Changing rows or
+backing out cancels the confirmation. Quick save still takes one press.
+
 **Running.** Every runner can run: tap left or right once, then press the
 same way again and hold it. The runner runs at twice the walking speed for
 as long as you hold it (jumps included, so a running jump goes further but

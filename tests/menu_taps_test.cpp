@@ -226,6 +226,69 @@ int main()
     check(std::filesystem::exists(saves + "/slot2.sav"), "slots: a second tap saves there");
     check(g.inLevel(), "slots: saving goes back to the level");
 
+    // The previously used slot is already highlighted when SAVE GAME reopens.
+    // Highlighting alone must never count as confirmation to replace it.
+    const std::string slot = slotPath(saves, 1);
+    const auto original = readSave(slot);
+    run(g, 20);
+    run(g, 2, pressed(&Input::pause));
+    run(g, 2);
+    tap(g, 640, 285);
+    tap(g, 640, 296);
+    const auto afterTap = readSave(slot);
+    check(original && afterTap && afterTap->frames == original->frames && !g.inLevel(),
+      "slots: one tap on the highlighted save leaves the original intact");
+    tap(g, 640, 226);
+    tap(g, 640, 296);
+    check(!g.inLevel() && !readSave(slotPath(saves, 0)), "slots: changing rows cancels confirmation");
+    run(g, 2, pressed(&Input::back));
+    run(g, 2);
+    tap(g, 640, 285);
+    tap(g, 640, 296);
+    check(!g.inLevel(), "slots: returning from the pause menu needs a fresh confirmation");
+    tap(g, 640, 296);
+    const auto replaced = readSave(slot);
+    check(g.inLevel() && original && replaced && replaced->frames > original->frames,
+      "slots: a second tap on the same row replaces the save and resumes");
+    run(g, 2, pressed(&Input::pause));
+    run(g, 2);
+    tap(g, 640, 349); // LOAD GAME
+    tap(g, 640, 296);
+    check(g.inLevel() && replaced && g.world()->stats().frames == replaced->frames + 1,
+      "slots: one tap still loads and resumes");
+
+    // On desktop an empty row needs no confirmation, but an occupied
+    // one does, including when it is already selected.
+    {
+      GameOptions desktop = o;
+      desktop.touch = false;
+      desktop.skipMenu = true;
+      desktop.saveDir = saves + "/desktop";
+      Game keys(desktop, renderer, nullptr);
+      auto press = [&](bool Input::*button) {
+        keys.tick(pressed(button));
+        keys.tick({});
+      };
+      auto openSave = [&] {
+        press(&Input::pause);
+        press(&Input::down);
+        press(&Input::confirm);
+      };
+      run(keys, 16);
+      openSave();
+      press(&Input::confirm);
+      check(keys.inLevel() && readSave(slotPath(desktop.saveDir, 0)), "slots: Enter saves an empty slot");
+      openSave();
+      press(&Input::confirm);
+      check(!keys.inLevel(), "slots: Enter requests confirmation on an occupied slot");
+      press(&Input::down);
+      press(&Input::up);
+      press(&Input::confirm);
+      check(!keys.inLevel(), "slots: moving the cursor clears confirmation");
+      press(&Input::confirm);
+      check(keys.inLevel(), "slots: confirming twice saves over the occupied slot");
+    }
+
     // A drag down the pause menu: six rows to SETTINGS, then OK, then CONTROLS.
     run(g, 2, pressed(&Input::pause));
     run(g, 2);

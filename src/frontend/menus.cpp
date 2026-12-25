@@ -124,6 +124,8 @@ void Game::notice(const std::string& text)
 
 void Game::refreshSlots()
 {
+  // A reopened menu or a cloud refresh can put a different save under the cursor.
+  mPendingSaveSlot = -1;
   const std::string dir = mOptions.saveDir.empty() ? defaultSaveDir() : mOptions.saveDir;
   for (int i = 0; i < kSaveSlots; ++i)
     mSlots[std::size_t(i)] = readSave(slotPath(dir, i));
@@ -739,6 +741,8 @@ bool Game::tickMenu(const Input& in)
     }
 
     case Menu::Slots:
+      if (dir != 0)
+        mPendingSaveSlot = -1;
       mSlotCursor = (mSlotCursor + dir + kSaveSlots) % kSaveSlots;
       if (cancel)
       {
@@ -749,10 +753,18 @@ bool Game::tickMenu(const Input& in)
       }
       else if (ok)
       {
-        if (mSlotsForSave)
-          saveToSlot(mSlotCursor);
-        else
+        if (!mSlotsForSave)
           loadFromSlot(mSlotCursor);
+        else if (mPendingSaveSlot != mSlotCursor && (mOptions.touch || mSlots[std::size_t(mSlotCursor)]))
+        {
+          mPendingSaveSlot = mSlotCursor;
+          sound(Sfx::MenuMove);
+        }
+        else
+        {
+          mPendingSaveSlot = -1;
+          saveToSlot(mSlotCursor);
+        }
       }
       break;
 
@@ -988,14 +1000,7 @@ void Game::renderMenu()
   {
     const bool sel = i == mSlotCursor;
     const float y = 196.0f + float(i) * 70.0f;
-    // Loading takes one tap; saving over a slot takes a second one on it.
     tapTarget(180, y - 5, 920, 70, [this, i](float, float) {
-      if (mSlotsForSave && i != mSlotCursor)
-      {
-        mSlotCursor = i;
-        sound(Sfx::MenuMove);
-        return;
-      }
       mSlotCursor = i;
       tapPress(&Input::confirm);
     });
@@ -1019,11 +1024,22 @@ void Game::renderMenu()
     r.drawText(buf, 640, y + 8, {20.0f, t.hudText, kInk});
     r.drawText(s->savedAt, 1080, y + 34, {15.0f, rgb(190, 188, 214)}, Align::Right);
   }
-  const char* help = touch ? (mSlotsForSave ? "TAP a slot, TAP it again to save there (overwrites)   BACK to leave"
-                                             : "TAP a save to load it   BACK to leave")
-                           : (mSlotsForSave ? "ENTER / A save here (overwrites)   ESC / B back"
-                                             : "ENTER / A load   ESC / B back");
-  r.drawText(help, 640, 570, hint, Align::Center);
+  if (mPendingSaveSlot == mSlotCursor)
+  {
+    const bool replacing = mSlots[std::size_t(mSlotCursor)].has_value();
+    std::snprintf(buf, sizeof(buf), "%s SLOT %d?   %s   %s", replacing ? "REPLACE SAVE IN" : "SAVE IN",
+      mSlotCursor + 1, touch ? "TAP IT AGAIN TO CONFIRM" : "ENTER / A OR CLICK AGAIN",
+      touch ? "BACK TO CANCEL" : "ESC / B TO CANCEL");
+    r.drawText(buf, 640, 568, {20.0f, t.accentA, kInk, true}, Align::Center);
+  }
+  else
+  {
+    const char* help = touch ? (mSlotsForSave ? "TAP a slot, then TAP it again to save   BACK to leave"
+                                              : "TAP a save to load it   BACK to leave")
+                             : (mSlotsForSave ? "ENTER / A save here   ESC / B back"
+                                              : "ENTER / A load   ESC / B back");
+    r.drawText(help, 640, 570, hint, Align::Center);
+  }
 }
 
 } // namespace gr
